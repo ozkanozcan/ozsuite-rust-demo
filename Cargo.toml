@@ -25,9 +25,9 @@ tracing = "0.1"
 laravel-404to301 = "0.1"
 laravel-barcode = "0.1"
 laravel-breadcrumbs = "0.1"
-laravel-captcha = "0.1"
+laravel-captcha = "0.2"
 laravel-geoip = "0.1"
-laravel-hashids = "0.1"
+laravel-hashids = "0.2"
 laravel-holidays = "0.1"
 laravel-iban = "0.1"
 laravel-iletimerkezi = "0.1"
@@ -35,8 +35,8 @@ laravel-mailgun = "0.1"
 laravel-mutlucell = "0.1"
 laravel-national-ids = "0.1"
 laravel-netgsm = "0.1"
-laravel-postcodes = "0.1"
-laravel-postmark = "0.1"
+laravel-postcodes = "0.2"
+laravel-postmark = "0.2"
 laravel-purifier = "0.1"
 laravel-qrcode = "0.1"
 laravel-sendgrid = "0.1"
@@ -55,33 +55,3 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
-
-# Local checkouts of the OzSuite packages. Delete this section to build against crates.io once every package is
-# published there.
-[patch.crates-io]
-laravel-404to301 = { path = "../laravel-404to301-rust" }
-laravel-barcode = { path = "../laravel-barcode-rust" }
-laravel-breadcrumbs = { path = "../laravel-breadcrumbs-rust" }
-laravel-captcha = { path = "../laravel-captcha-rust" }
-laravel-geoip = { path = "../laravel-geoip-rust" }
-laravel-hashids = { path = "../laravel-hashids-rust" }
-laravel-holidays = { path = "../laravel-holidays-rust" }
-laravel-iban = { path = "../laravel-iban-rust" }
-laravel-iletimerkezi = { path = "../laravel-iletimerkezi-rust" }
-laravel-mailgun = { path = "../laravel-mailgun-rust" }
-laravel-mutlucell = { path = "../laravel-mutlucell-rust" }
-laravel-national-ids = { path = "../laravel-national-ids-rust" }
-laravel-netgsm = { path = "../laravel-netgsm-rust" }
-laravel-postcodes = { path = "../laravel-postcodes-rust" }
-laravel-postmark = { path = "../laravel-postmark-rust" }
-laravel-purifier = { path = "../laravel-purifier-rust" }
-laravel-qrcode = { path = "../laravel-qrcode-rust" }
-laravel-sendgrid = { path = "../laravel-sendgrid-rust" }
-laravel-slug = { path = "../laravel-slug-rust" }
-laravel-sqids = { path = "../laravel-sqids-rust" }
-laravel-telegram = { path = "../laravel-telegram-rust" }
-laravel-turkiye = { path = "../laravel-turkiye-rust" }
-laravel-twilio = { path = "../laravel-twilio-rust" }
-laravel-vat = { path = "../laravel-vat-rust" }
-laravel-whatsapp = { path = "../laravel-whatsapp-rust" }
-laravel-world = { path = "../laravel-world-rust" }

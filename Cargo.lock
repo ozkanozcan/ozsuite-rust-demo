@@ -1947,7 +1947,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-404to301"
-version = "0.1.1"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4925b4f5ed44fcac877aae7ce3322d9ab4eb1cfc0559cecf86e2e1fda14400ea"
 dependencies = [
  "csv",
  "laravel-rust",
@@ -1960,7 +1962,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-barcode"
-version = "0.1.1"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d2cf67f7ae0314e144ced9356e85df0bc57b9b7433fe1c5a7c613ecf473db430"
 dependencies = [
  "barcoders",
  "laravel-rust",
@@ -1970,7 +1974,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-breadcrumbs"
-version = "0.1.1"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c2b5b50af7eafa4a2d23f67763cc581c618c2f6367e3df1f397721dbb973afa2"
 dependencies = [
  "laravel-rust",
  "serde",
@@ -1980,7 +1986,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-captcha"
-version = "0.1.1"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "87fc6f82d9c5a513c4acae9d1454327261c96dae6ad1cb7d28452fedd1579dbe"
 dependencies = [
  "laravel-rust",
  "reqwest",
@@ -1994,6 +2002,8 @@ dependencies = [
 [[package]]
 name = "laravel-geoip"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2314dfcc1660d9b96dd68a66e7a354fc4faa2bb7d17a291037f8d6a0c8beacdc"
 dependencies = [
  "flate2",
  "laravel-rust",
@@ -2009,7 +2019,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-hashids"
-version = "0.1.1"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f24b69d70bee932700a2d0c719cb77fe0b94916dc659396e8423f06d48887028"
 dependencies = [
  "laravel-rust",
  "thiserror",
@@ -2018,6 +2030,8 @@ dependencies = [
 [[package]]
 name = "laravel-holidays"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "064f39e4c708b55aa617978779a6edf0927dda41479c3307b4239821d2cb6f1e"
 dependencies = [
  "jiff 1.1.0",
  "laravel-rust",
@@ -2028,6 +2042,8 @@ dependencies = [
 [[package]]
 name = "laravel-iban"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ba4c4ee87641b4e2bd1ecd065666eb89775fce030d54d4f82383be7793291bf9"
 dependencies = [
  "iban_validate",
  "laravel-rust",
@@ -2037,6 +2053,8 @@ dependencies = [
 [[package]]
 name = "laravel-iletimerkezi"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ce1981ce154a5ece51b3989b317df8c6ee38291b7e71e457413cb35d7f0a787"
 dependencies = [
  "jiff 0.2.46",
  "laravel-rust",
@@ -2051,6 +2069,8 @@ dependencies = [
 [[package]]
 name = "laravel-mailgun"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbb523ed8df2927d5e03159a8e290abd3c0dcf48cffb4fdbeaa2eef2c00e2e71"
 dependencies = [
  "bytes",
  "laravel-rust",
@@ -2064,6 +2084,8 @@ dependencies = [
 [[package]]
 name = "laravel-mutlucell"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1fb970faad60529ab5e5e463861eb92eeeb253a8ed59d7a03cf628d89b8cff61"
 dependencies = [
  "jiff 0.2.46",
  "laravel-rust",
@@ -2078,6 +2100,8 @@ dependencies = [
 [[package]]
 name = "laravel-national-ids"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "193f330e99d652b1687a8c38ca9585b6cc2836cb4481bd0f97f915e3de49398c"
 dependencies = [
  "laravel-rust",
  "thiserror",
@@ -2086,6 +2110,8 @@ dependencies = [
 [[package]]
 name = "laravel-netgsm"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc712869e76693fd7c6af7cf0810233efca8d5a7690a99a60f2bd1641cf71f88"
 dependencies = [
  "jiff 0.2.46",
  "laravel-rust",
@@ -2099,7 +2125,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-postcodes"
-version = "0.1.0"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5ee56c48754527de5569a980192d5fba03bb48f3174c97e8764b00e9267c81ba"
 dependencies = [
  "laravel-rust",
  "regex",
@@ -2109,7 +2137,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-postmark"
-version = "0.1.1"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f77fa7adb3d38996ee87a1b95ae6cdd3aebe64ce617ec5ed2db552444337024d"
 dependencies = [
  "base64 0.22.1",
  "laravel-rust",
@@ -2123,6 +2153,8 @@ dependencies = [
 [[package]]
 name = "laravel-purifier"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "13623366a6ece4925e29812407816887a11eaa2e4505444bcae967de1845c3d6"
 dependencies = [
  "ammonia",
  "laravel-rust",
@@ -2132,6 +2164,8 @@ dependencies = [
 [[package]]
 name = "laravel-qrcode"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9c7c0714e2a8d37749c06207f561a5b45d513d5d57383b15efd9688862bab75b"
 dependencies = [
  "laravel-rust",
  "png",
@@ -2713,6 +2747,8 @@ dependencies = [
 [[package]]
 name = "laravel-sendgrid"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b6184e16cc96d1fdd337054cd38f1742d03e316eaa22f294d0f02e53ba4199dd"
 dependencies = [
  "base64 0.22.1",
  "laravel-rust",
@@ -2725,7 +2761,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-slug"
-version = "0.1.1"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "30077bec23d52fcfc5b9ca632feb4912c621f7375cfeac484ced3f2484722aa2"
 dependencies = [
  "deunicode",
  "laravel-rust",
@@ -2735,6 +2773,8 @@ dependencies = [
 [[package]]
 name = "laravel-sqids"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "55415fa5b9cb58846c9755572fee2772e661d9fa9dbecc24bad4ff088b5e74ec"
 dependencies = [
  "laravel-rust",
  "sqids",
@@ -2744,6 +2784,8 @@ dependencies = [
 [[package]]
 name = "laravel-telegram"
 version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82cb98e407c5d4f207551d11d5afac471830d54db6e1fc3f18af610506afe191"
 dependencies = [
  "laravel-rust",
  "reqwest",
@@ -2757,7 +2799,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-turkiye"
-version = "0.1.0"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bb1d303f711cc422827eccd098a5be2c4a21ba1fd8062c987c1276f215ca73b3"
 dependencies = [
  "calamine",
  "laravel-rust",
@@ -2771,6 +2815,8 @@ dependencies = [
 [[package]]
 name = "laravel-twilio"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a4cae2b4e11a6406d59b2a2f5d6cebe16563c982554ac3e2184cfaf6cfa7df57"
 dependencies = [
  "laravel-rust",
  "reqwest",
@@ -2784,6 +2830,8 @@ dependencies = [
 [[package]]
 name = "laravel-vat"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "af93eee4860534d429fb0c01685ece847cc8fdd68504acb49b91e5d3addbb625"
 dependencies = [
  "laravel-rust",
  "reqwest",
@@ -2810,6 +2858,8 @@ dependencies = [
 [[package]]
 name = "laravel-whatsapp"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "530bf77b247fcad574ba1a6d15bfbedae1fd402cee069e2fadc0cb5be7d3c315"
 dependencies = [
  "laravel-rust",
  "reqwest",
@@ -2823,7 +2873,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-world"
-version = "0.1.0"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "17bbbac530a1ba5f7e52718369ad7f614415889304f93fa3e0db26c18244dfa3"
 dependencies = [
  "flate2",
  "laravel-rust",
@@ -3695,9 +3747,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.46"
+version = "0.23.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
+checksum = "4ac0e747c10d93d873fd4c50b26ef47ad92d1bfb48f6922003bb514070f6e88c"
 dependencies = [
  "once_cell",
  "ring",

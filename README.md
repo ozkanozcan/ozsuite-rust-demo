@@ -85,12 +85,10 @@ ticked does the rule call the European Commission's VIES service.
 - **National ids.** The examples on the page (TR TCKN `10000000146`, BR CPF `111.444.777-35`, ES DNI
   `12345678Z`) are synthetic.
 
-## Local packages and crates.io
+## Packages from crates.io
 
-`Cargo.toml` depends on every package by version (`laravel-telegram = "0.1"` and so on) and adds a
-`[patch.crates-io]` section that maps each of them to its local checkout in `../laravel-<x>-rust`. The
-application builds today, even though some packages are not published yet. Once every package is on
-crates.io, delete the `[patch.crates-io]` section and the same `Cargo.toml` builds from the registry.
+Every OzSuite package comes from crates.io by version (`laravel-telegram = "0.1"` and so on). To try local
+changes to a package, add a `[patch.crates-io]` section that points it at a local checkout.
 
 ## Tests and checks
 
