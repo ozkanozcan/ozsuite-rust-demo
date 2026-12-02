@@ -1,0 +1,43 @@
+{% extends "layouts.app" %}
+
+{% block title %}Blog{% endblock %}
+
+{% block content %}
+    <h1>Blog</h1>
+    <p class="lead">
+        Posts get their slug from laravel-slug's model hooks (Turkish transliteration), their public URL from
+        laravel-sqids' route binding, and their body from laravel-purifier. The old URL <a href="/old-post">/old-post</a>
+        is answered by a laravel-404to301 rule seeded in the database.
+    </p>
+    <div class="uses">
+        <span class="tag">laravel-slug</span>
+        <span class="tag">laravel-sqids</span>
+        <span class="tag">laravel-hashids</span>
+        <span class="tag">laravel-breadcrumbs</span>
+        <span class="tag">laravel-purifier</span>
+        <span class="tag">laravel-404to301</span>
+    </div>
+
+    <p><a class="button" href="/posts/create">Write a post</a></p>
+
+    <div class="card">
+        {% if posts %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Title</th><th>Slug</th><th>URL</th></tr></thead>
+                    <tbody>
+                        {% for post in posts %}
+                            <tr>
+                                <td><a href="{{ post.url }}">{{ post.title }}</a></td>
+                                <td><code>{{ post.slug }}</code></td>
+                                <td><code>{{ post.url }}</code></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No posts yet. Run <code>cargo run -- db:seed</code> or <a href="/posts/create">write one</a>.</p>
+        {% endif %}
+    </div>
+{% endblock %}

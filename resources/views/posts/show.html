@@ -1,0 +1,40 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+    <article class="card">
+        <h1>{{ post.title }}</h1>
+        <div class="rendered">{{ post.body|purify("blog") }}</div>
+    </article>
+
+    <div class="grid grid-2" style="margin-top:1rem">
+        <section class="card">
+            <h2>Ids and slug</h2>
+            <dl class="facts">
+                <dt>Database id</dt><dd><code>{{ ids.numeric }}</code></dd>
+                <dt>Sqids (URL)</dt><dd><code>/posts/{{ ids.sqid }}</code></dd>
+                <dt>Hashids</dt><dd><code>{{ ids.hashid }}</code> <span class="hint">with <code>HASHIDS_SALT</code></span></dd>
+                <dt>Slug</dt><dd><code>{{ post.slug }}</code>, also reachable at <a href="/blog/{{ post.slug }}">/blog/{{ post.slug }}</a> (301 to the canonical URL)</dd>
+            </dl>
+            <h3 style="margin-top:1rem">PHP compatible Hashids</h3>
+            <p>
+                <code>HashidsManager</code> with the salt <code>"this is my salt"</code> encodes <code>[1, 2, 3]</code> as
+                <code>{{ ids.php_example }}</code>, exactly like PHP's
+                <code>(new Hashids('this is my salt'))-&gt;encode(1, 2, 3)</code>, so ids stay valid when an application moves
+                from PHP to Rust.
+            </p>
+        </section>
+        <section class="card">
+            <h2>How the page is built</h2>
+<pre>// GET /posts/{post}, {post} is a Sqids id
+pub async fn show(Bound(post): Bound&lt;Encoded&lt;Post&gt;&gt;) ..
+
+// Breadcrumbs with the loaded title, plus JSON-LD in &lt;head&gt;
+breadcrumbs.generate("post", &amp;Params::new().with("title", &amp;post.title))?
+
+// The body is purified when stored and again when shown
+{% raw %}{{ post.body|purify("blog") }}{% endraw %}</pre>
+        </section>
+    </div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "layouts.app" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <h1>OzSuite for Laravel Rust</h1>
+    <p class="lead">
+        One small application that registers all 26 OzSuite packages side by side and shows how to use each of them:
+        validation rules, view functions and filters, route model binding, notification channels, mail transports,
+        console commands and database tables.
+    </p>
+
+    {% for group in packages|groupby("group") %}
+        <h2 class="group-title">{{ group.grouper }}</h2>
+        <div class="grid grid-3">
+            {% for package in group.list %}
+                <article class="card package">
+                    <h3>{{ package.name }}</h3>
+                    <p>{{ package.summary }}</p>
+                    <div class="links">
+                        <a href="{{ package.page }}">See the demo</a>
+                        <a href="https://crates.io/crates/{{ package.name }}" rel="noopener">crates.io</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endfor %}
+{% endblock %}

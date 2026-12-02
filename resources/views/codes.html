@@ -1,0 +1,72 @@
+{% extends "layouts.app" %}
+
+{% block title %}QR codes and barcodes{% endblock %}
+
+{% block content %}
+    <h1>QR codes and barcodes</h1>
+    <p class="lead">
+        The QR code below is drawn by the <code>qrcode(..)</code> view function of laravel-qrcode. The barcode is
+        rendered in the handler with <code>BarcodeFactory</code> so an invalid value becomes a friendly message instead
+        of a failed render. Both are available as SVG and PNG downloads.
+    </p>
+    <div class="uses">
+        <span class="tag">laravel-qrcode</span>
+        <span class="tag">laravel-barcode</span>
+    </div>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>QR code</h2>
+            <form method="GET" action="/codes">
+                <input type="hidden" name="code" value="{{ code }}">
+                <input type="hidden" name="type" value="{{ symbology }}">
+                <div class="field">
+                    <label for="text">Text or URL</label>
+                    <input type="text" id="text" name="text" value="{{ text }}" maxlength="1000">
+                </div>
+                <button type="submit">Generate</button>
+            </form>
+            <div class="code-preview" style="margin-top:1rem">{{ qrcode(text, size=240, margin=2) }}</div>
+            <p>
+                <a class="button secondary" href="/codes/qr.svg?text={{ text|urlencode }}">SVG</a>
+                <a class="button secondary" href="/codes/qr.png?text={{ text|urlencode }}">PNG download</a>
+            </p>
+            <pre>{% raw %}{{ qrcode(text, size=240, margin=2) }}{% endraw %}
+
+factory.make().size(600).png_response(text)?</pre>
+        </section>
+
+        <section class="card">
+            <h2>Barcode</h2>
+            <form method="GET" action="/codes">
+                <input type="hidden" name="text" value="{{ text }}">
+                <div class="row">
+                    <div class="field">
+                        <label for="type">Symbology</label>
+                        <select id="type" name="type">
+                            {% for option in symbologies %}
+                                <option value="{{ option.name }}"{% if option.name == symbology %} selected{% endif %}>{{ option.name }} (e.g. {{ option.example }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="code">Value</label>
+                        <input type="text" id="code" name="code" value="{{ code }}" maxlength="80">
+                    </div>
+                </div>
+                <button type="submit">Generate</button>
+            </form>
+            {% if barcode_error %}
+                <div class="alert alert-error" style="margin-top:1rem">{{ barcode_error }}</div>
+            {% else %}
+                <div class="code-preview" style="margin-top:1rem">{{ barcode }}</div>
+                <p>
+                    <a class="button secondary" href="/codes/barcode.svg?type={{ symbology|urlencode }}&amp;code={{ code|urlencode }}">SVG</a>
+                    <a class="button secondary" href="/codes/barcode.png?type={{ symbology|urlencode }}&amp;code={{ code|urlencode }}">PNG download</a>
+                </p>
+            {% endif %}
+            <pre>let symbology: Symbology = "EAN13".parse()?;
+factory.make_for(symbology).svg(code)?</pre>
+        </section>
+    </div>
+{% endblock %}

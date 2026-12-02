@@ -1,0 +1,23 @@
+{% extends "layouts.app" %}
+
+{% block title %}New post{% endblock %}
+
+{% block content %}
+    <h1>Write a post</h1>
+    <p class="lead">Use a Turkish title such as "Çalışma Şekli" to see the transliterated slug. Script tags, event handlers and <code>javascript:</code> links in the body are removed before the post is stored.</p>
+
+    <form class="card" method="POST" action="/posts">
+        {{ csrf_field() }}
+        <div class="field">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" value="{{ old('title', '') }}" class="{{ 'invalid' if error('title') }}" maxlength="200">
+            {% if error("title") %}<p class="error-text">{{ error("title") }}</p>{% endif %}
+        </div>
+        <div class="field">
+            <label for="body">Body (HTML)</label>
+            <textarea id="body" name="body" class="mono {{ 'invalid' if error('body') }}">{{ old('body', '<p>Merhaba <mark>dünya</mark>!</p>') }}</textarea>
+            {% if error("body") %}<p class="error-text">{{ error("body") }}</p>{% endif %}
+        </div>
+        <button type="submit">Publish</button>
+    </form>
+{% endblock %}

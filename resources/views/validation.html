@@ -1,0 +1,145 @@
+{% extends "layouts.app" %}
+
+{% block title %}Validation playground{% endblock %}
+
+{% block content %}
+    <h1>Validation playground</h1>
+    <p class="lead">
+        One form, five packages. Every field is optional except the identifier kind and the captcha, so you can try one
+        rule at a time. Rules run through the framework's <code>#[validate(..)]</code> attributes; failures come back
+        as ordinary field errors.
+    </p>
+    <div class="uses">
+        <span class="tag">laravel-iban</span>
+        <span class="tag">laravel-vat</span>
+        <span class="tag">laravel-national-ids</span>
+        <span class="tag">laravel-captcha</span>
+        <span class="tag">laravel-purifier</span>
+    </div>
+
+    {% if errors %}
+        <div class="alert alert-error" role="alert">Some values did not pass. The messages are next to the fields.</div>
+    {% endif %}
+
+    <div class="grid grid-2">
+        <form class="card" method="POST" action="/validation">
+            {{ csrf_field() }}
+
+            <h2>Bank account</h2>
+            <div class="row">
+                <div class="field">
+                    <label for="iban">IBAN</label>
+                    <input type="text" id="iban" name="iban" value="{{ old('iban', '') }}" placeholder="TR33 0006 1005 1978 6457 8413 26"
+                           class="{{ 'invalid' if error('iban') }}">
+                    {% if error("iban") %}<p class="error-text">{{ error("iban") }}</p>{% endif %}
+                </div>
+                <div class="field">
+                    <label for="bic">BIC</label>
+                    <input type="text" id="bic" name="bic" value="{{ old('bic', '') }}" placeholder="DEUTDEFF500"
+                           class="{{ 'invalid' if error('bic') }}">
+                    {% if error("bic") %}<p class="error-text">{{ error("bic") }}</p>{% endif %}
+                </div>
+            </div>
+
+            <h2>VAT number</h2>
+            <div class="field">
+                <label for="vat_number">EU, UK, Swiss or Norwegian VAT number</label>
+                <input type="text" id="vat_number" name="vat_number" value="{{ old('vat_number', '') }}" placeholder="DE136695976"
+                       class="{{ 'invalid' if error('vat_number') }}">
+                {% if error("vat_number") %}<p class="error-text">{{ error("vat_number") }}</p>{% endif %}
+                <label class="checkbox" style="margin-top:0.5rem">
+                    <input type="checkbox" name="vies" value="1"{% if old("vies") %} checked{% endif %}>
+                    Also check it online with VIES (sends the number to the European Commission)
+                </label>
+                <span class="hint">Unchecked, the check digit is verified offline and nothing leaves the server.</span>
+            </div>
+
+            <h2>National identifier</h2>
+            <div class="row">
+                <div class="field">
+                    <label for="id_kind">Kind</label>
+                    <select id="id_kind" name="id_kind" class="{{ 'invalid' if error('id_kind') }}">
+                        {% for kind in kinds %}
+                            <option value="{{ kind.code }}"{% if old("id_kind", "tr_tckn") == kind.code %} selected{% endif %}>{{ kind.label }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if error("id_kind") %}<p class="error-text">{{ error("id_kind") }}</p>{% endif %}
+                </div>
+                <div class="field">
+                    <label for="national_id">Value</label>
+                    <input type="text" id="national_id" name="national_id" value="{{ old('national_id', '') }}" placeholder="10000000146"
+                           class="{{ 'invalid' if error('national_id') }}" autocomplete="off">
+                    {% if error("national_id") %}<p class="error-text">{{ error("national_id") }}</p>{% endif %}
+                </div>
+            </div>
+            <p class="hint">Synthetic examples: TR TCKN 10000000146, BR CPF 111.444.777-35, ES DNI 12345678Z.</p>
+
+            <h2>HTML to sanitize</h2>
+            <div class="field">
+                <label for="html">Untrusted HTML</label>
+                <textarea id="html" name="html" class="mono">{{ old('html', '<p onclick="steal()">Hello <b>world</b></p><script>alert(1)</script><a href="javascript:alert(2)">link</a>') }}</textarea>
+            </div>
+
+            <h2>Captcha</h2>
+            <div class="field">
+                {{ captcha_widget() }}
+                {% if turnstile_test %}
+                    <span class="hint">Cloudflare Turnstile with Cloudflare's documented test keys: the widget always passes.</span>
+                {% endif %}
+                {% if error("cf-turnstile-response") %}<p class="error-text">{{ error("cf-turnstile-response") }}</p>{% endif %}
+                {% if error("captcha") %}<p class="error-text">{{ error("captcha") }}</p>{% endif %}
+            </div>
+
+            <button type="submit">Validate</button>
+        </form>
+
+        <div>
+            <div class="card">
+                <h2>Results</h2>
+                {% if results is defined %}
+                    <div class="alert alert-ok">Every value passed.</div>
+                    <dl class="facts">
+                        {% if results.iban %}
+                            <dt>IBAN</dt><dd><code>{{ results.iban.printed }}</code></dd>
+                            <dt>Electronic</dt><dd><code>{{ results.iban.electronic }}</code></dd>
+                            <dt>Country, bank</dt><dd>{{ results.iban.country }}, {{ results.iban.bank or "no bank identifier" }}</dd>
+                            <dt>SEPA</dt><dd>{{ "yes" if results.iban.sepa else "no" }}</dd>
+                        {% endif %}
+                        {% if results.bic %}<dt>BIC 11</dt><dd><code>{{ results.bic }}</code></dd>{% endif %}
+                        {% if results.vat_number %}
+                            <dt>VAT number</dt><dd><code>{{ results.vat_number }}</code> {{ "(registered, VIES)" if results.vies_checked else "(check digit valid, offline)" }}</dd>
+                        {% endif %}
+                        {% if results.national_id %}<dt>National id</dt><dd><code>{{ results.national_id }}</code> <span class="hint">masked, the raw value is never shown or logged</span></dd>{% endif %}
+                    </dl>
+                    {% if results.html_before %}
+                        <h3 style="margin-top:1.25rem">HTML before</h3>
+                        <pre>{{ results.html_before }}</pre>
+                        <h3>HTML after <code>Purifier::clean</code></h3>
+                        <pre>{{ results.html_after }}</pre>
+                        <h3>Rendered</h3>
+                        <div class="rendered">{{ results.html_after|safe }}</div>
+                    {% endif %}
+                {% else %}
+                    <p class="hint">Submit the form to see the formatted values and the sanitized HTML.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h3>The input struct</h3>
+<pre>#[laravel::input]
+pub struct Playground {
+    #[validate(Iban::new())]                iban: Option&lt;String&gt;,
+    #[validate(Bic)]                        bic: Option&lt;String&gt;,
+    #[validate(VatNumberRule::checksum())]  vat_number: Option&lt;String&gt;,
+    #[validate(required, NationalIdKind)]   id_kind: String,
+    #[validate(NationalIdOfKind)]           national_id: Option&lt;String&gt;,
+    #[serde(rename = "cf-turnstile-response")]
+    #[validate(Captcha::new())]             captcha: Option&lt;String&gt;,
+}
+// VatNumberRule::online() is added in ValidatesRequest::rules when "vies" is ticked.</pre>
+            </div>
+        </div>
+    </div>
+
+    {{ captcha_script() }}
+{% endblock %}

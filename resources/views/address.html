@@ -1,0 +1,97 @@
+{% extends "layouts.app" %}
+
+{% block title %}Address form{% endblock %}
+
+{% block content %}
+    <h1>Address form</h1>
+    <p class="lead">
+        Dependent dropdowns from the JSON routes of laravel-world (country, state, city) and, for Türkiye, from the
+        provinces and districts that <code>turkiye:seed</code> wrote to the database. The postal code is validated for
+        the chosen country with laravel-postcodes, and for Türkiye also against the province's plate code.
+    </p>
+    <div class="uses">
+        <span class="tag">laravel-world</span>
+        <span class="tag">laravel-turkiye</span>
+        <span class="tag">laravel-postcodes</span>
+    </div>
+
+    <div class="grid grid-2">
+        <form class="card" method="POST" action="/address" id="address-form"
+              data-old-state="{{ old('state', '') }}" data-old-city="{{ old('city', '') }}"
+              data-old-province="{{ old('province', '') }}" data-old-district="{{ old('district', '') }}">
+            {{ csrf_field() }}
+
+            <div class="field">
+                <label for="country">Country</label>
+                <select id="country" name="country" class="{{ 'invalid' if error('country') }}">
+                    {% for country in countries %}
+                        <option value="{{ country.code }}"{% if old("country", "TR") == country.code %} selected{% endif %}>{{ country.flag }} {{ country.name }}</option>
+                    {% endfor %}
+                </select>
+                {% if error("country") %}<p class="error-text">{{ error("country") }}</p>{% endif %}
+            </div>
+
+            <div id="world-fields" class="row">
+                <div class="field">
+                    <label for="state">State or region</label>
+                    <select id="state" name="state"><option value="">Choose a country first</option></select>
+                </div>
+                <div class="field">
+                    <label for="city">City</label>
+                    <select id="city" name="city"><option value="">Choose a state first</option></select>
+                </div>
+            </div>
+
+            <div id="turkiye-fields" class="row" hidden>
+                <div class="field">
+                    <label for="province">İl (province)</label>
+                    <select id="province" name="province" class="{{ 'invalid' if error('province') }}"><option value="">Loading…</option></select>
+                    {% if error("province") %}<p class="error-text">{{ error("province") }}</p>{% endif %}
+                </div>
+                <div class="field">
+                    <label for="district">İlçe (district)</label>
+                    <select id="district" name="district" class="{{ 'invalid' if error('district') }}"><option value="">Choose an il first</option></select>
+                    {% if error("district") %}<p class="error-text">{{ error("district") }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="postal_code">Postal code</label>
+                <input type="text" id="postal_code" name="postal_code" value="{{ old('postal_code', '') }}"
+                       class="{{ 'invalid' if error('postal_code') }}" autocomplete="postal-code">
+                <span class="hint">Try 34710 with İstanbul, 06420 with Ankara, sw1a1aa for the United Kingdom or 1234ab for the Netherlands.</span>
+                {% if error("postal_code") %}<p class="error-text">{{ error("postal_code") }}</p>{% endif %}
+            </div>
+
+            <button type="submit">Check the address</button>
+        </form>
+
+        <div class="card">
+            <h2>Result</h2>
+            {% if saved is defined %}
+                <div class="alert alert-ok">The address is valid.</div>
+                <dl class="facts">
+                    <dt>Country</dt><dd>{{ saved.country }}</dd>
+                    <dt>Region</dt><dd>{{ saved.region or "-" }}</dd>
+                    <dt>Locality</dt><dd>{{ saved.locality or "-" }}</dd>
+                    <dt>Postal code</dt><dd><code>{{ saved.postal_code }}</code> <span class="hint">canonical form from <code>laravel_postcodes::format</code></span></dd>
+                </dl>
+            {% else %}
+                <p class="hint">Submit the form to see the canonical postal code and the resolved names.</p>
+            {% endif %}
+
+            <h3 style="margin-top:1.5rem">How it works</h3>
+<pre>#[validate(required, PostalCode::from_field("country"))]
+pub postal_code: String,
+
+// Added in ValidatesRequest::rules when the country is TR:
+rules.field("district", [Rule::custom(DistrictOfProvince::new("province"))])
+     .field("postal_code", [Rule::custom(TurkishPostalCode::in_province("province"))])</pre>
+            <p class="hint">JSON routes: <code>/world/countries/{country}/states</code>, <code>/world/countries/{country}/states/{state}/cities</code>, <code>/address/provinces</code>, <code>/address/provinces/{il}/districts</code>.</p>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="/js/address.js" defer></script>
+{% endblock %}

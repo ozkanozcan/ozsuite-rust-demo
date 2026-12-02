@@ -1,0 +1,74 @@
+{% extends "layouts.app" %}
+
+{% block title %}Holidays and business days{% endblock %}
+
+{% block content %}
+    <h1>Holidays and business days</h1>
+    <p class="lead">
+        Public and bank holidays from laravel-holidays, with the local names, and a business-day calculator that skips
+        weekends and holidays. Türkiye's religious feasts come from the Diyanet table (2020 to 2035).
+    </p>
+    <div class="uses"><span class="tag">laravel-holidays</span></div>
+
+    <form class="card" method="GET" action="/calendar">
+        <div class="row">
+            <div class="field">
+                <label for="country">Country</label>
+                <select id="country" name="country">
+                    {% for option in countries %}
+                        <option value="{{ option.code }}"{% if option.code == country %} selected{% endif %}>{{ option.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="year">Year</label>
+                <input type="number" id="year" name="year" value="{{ year }}" min="1980" max="2099">
+            </div>
+            <div class="field">
+                <label for="from">Start date</label>
+                <input type="date" id="from" name="from" value="{{ from }}">
+            </div>
+            <div class="field">
+                <label for="days">Business days to add</label>
+                <input type="number" id="days" name="days" value="{{ days }}" min="-365" max="365">
+            </div>
+        </div>
+        <button type="submit">Show</button>
+    </form>
+
+    {% if business %}
+        <div class="card">
+            <h2>Business days</h2>
+            <p>
+                {{ business.days }} business days from <strong>{{ business.from }}</strong> is
+                <strong>{{ business.result }}</strong>
+                ({{ business.working_days_in_between }} working days between the two dates).
+            </p>
+            <pre>calendar.add_business_days(from, {{ business.days }})?</pre>
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <h2>{{ year }} holidays</h2>
+        {% if error %}
+            <div class="alert alert-warn">{{ error }}</div>
+        {% else %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Date</th><th>Day</th><th>Name</th><th>Local name</th><th>Kind</th></tr></thead>
+                    <tbody>
+                        {% for holiday in holidays %}
+                            <tr>
+                                <td><code>{{ holiday.date }}</code></td>
+                                <td>{{ holiday.weekday }}</td>
+                                <td>{{ holiday.name }}</td>
+                                <td>{{ holiday.local_name }}</td>
+                                <td>{{ holiday.kind }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

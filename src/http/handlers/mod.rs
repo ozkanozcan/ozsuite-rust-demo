@@ -1,0 +1,15 @@
+pub mod addresses;
+pub mod barcodes;
+pub mod calendar;
+pub mod codes;
+pub mod districts;
+pub mod home;
+pub mod locations;
+pub mod mails;
+pub mod notifications;
+pub mod post_slugs;
+pub mod posts;
+pub mod provinces;
+pub mod qr_codes;
+pub mod redirects;
+pub mod validations;

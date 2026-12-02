@@ -1,0 +1,184 @@
+//! The demo notification sent through one of the six OzSuite messaging channels.
+
+use laravel::notification;
+use laravel::notification::{Receives, Selected};
+use laravel_iletimerkezi::{Iletimerkezi, IletimerkeziConfig, IletimerkeziMessage};
+use laravel_mutlucell::{Mutlucell, MutlucellConfig, MutlucellMessage};
+use laravel_netgsm::{Netgsm, NetgsmConfig, NetgsmMessage};
+use laravel_telegram::{Telegram, TelegramConfig, TelegramMessage};
+use laravel_twilio::{SmsMessage, Twilio, TwilioConfig, TwilioMessage};
+use laravel_whatsapp::{Whatsapp, WhatsappConfig, WhatsappMessage};
+use serde::Serialize;
+
+/// The channels the demo page offers, in the order of the select box.
+pub const CHANNELS: &[&str] = &["telegram", "whatsapp", "twilio", "netgsm", "iletimerkezi", "mutlucell"];
+
+/// A recipient typed into the demo form: a chat id or a phone number.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DemoRecipient {
+    pub route: String,
+}
+
+macro_rules! receives {
+    ($($channel:ty),*) => {
+        $(impl Receives<$channel> for DemoRecipient {
+            fn route(&self) -> Option<String> {
+                Some(self.route.clone())
+            }
+        })*
+    };
+}
+
+receives!(Telegram, Whatsapp, Twilio, Netgsm, Iletimerkezi, Mutlucell);
+
+/// A chat message for Telegram or WhatsApp. The framework allows four channels per notification, so the six demo
+/// channels are split over [`ChatAlert`] and [`SmsAlert`].
+#[derive(Debug, Clone)]
+pub struct ChatAlert {
+    pub channel: String,
+    pub text: String,
+}
+
+#[notification]
+impl ChatAlert {
+    #[via(Telegram)]
+    fn telegram(&self, _recipient: &DemoRecipient) -> TelegramMessage {
+        telegram_message(&self.text)
+    }
+
+    #[via(Whatsapp)]
+    fn whatsapp(&self, _recipient: &DemoRecipient) -> WhatsappMessage {
+        whatsapp_message(&self.text)
+    }
+
+    fn channels(&self, _recipient: &DemoRecipient, channels: &mut Selected<Self, DemoRecipient>) {
+        if self.channel == "telegram" {
+            channels.add(Telegram);
+        } else {
+            channels.add(Whatsapp);
+        }
+    }
+}
+
+/// A text message through Twilio or one of the Turkish SMS providers.
+#[derive(Debug, Clone)]
+pub struct SmsAlert {
+    pub channel: String,
+    pub text: String,
+}
+
+#[notification]
+impl SmsAlert {
+    #[via(Twilio)]
+    fn twilio(&self, _recipient: &DemoRecipient) -> TwilioMessage {
+        twilio_message(&self.text)
+    }
+
+    #[via(Netgsm)]
+    fn netgsm(&self, _recipient: &DemoRecipient) -> NetgsmMessage {
+        NetgsmMessage::create(&self.text)
+    }
+
+    #[via(Iletimerkezi)]
+    fn iletimerkezi(&self, _recipient: &DemoRecipient) -> IletimerkeziMessage {
+        IletimerkeziMessage::create(&self.text).iys(false)
+    }
+
+    #[via(Mutlucell)]
+    fn mutlucell(&self, _recipient: &DemoRecipient) -> MutlucellMessage {
+        MutlucellMessage::create(&self.text)
+    }
+
+    fn channels(&self, _recipient: &DemoRecipient, channels: &mut Selected<Self, DemoRecipient>) {
+        match self.channel.as_str() {
+            "twilio" => {
+                channels.add(Twilio);
+            }
+            "netgsm" => {
+                channels.add(Netgsm);
+            }
+            "iletimerkezi" => {
+                channels.add(Iletimerkezi);
+            }
+            _ => {
+                channels.add(Mutlucell);
+            }
+        }
+    }
+}
+
+fn telegram_message(text: &str) -> TelegramMessage {
+    TelegramMessage::create(format!("<b>OzSuite demo</b>\n{text}"))
+        .html()
+        .button(
+            "OzSuite packages",
+            "https://github.com/ozkanozcan/laravel-rust-packages",
+        )
+}
+
+fn whatsapp_message(text: &str) -> WhatsappMessage {
+    WhatsappMessage::create(format!("*OzSuite demo*\n{text}")).preview(false)
+}
+
+fn twilio_message(text: &str) -> TwilioMessage {
+    SmsMessage::create(format!("OzSuite demo: {text}")).into()
+}
+
+/// What the channel would send, as the JSON the channel serializes.
+pub fn preview(channel: &str, recipient: &DemoRecipient, text: &str) -> serde_json::Result<String> {
+    let to = recipient.route.clone();
+
+    match channel {
+        "telegram" => pretty(&telegram_message(text).to(to)),
+        "whatsapp" => pretty(&whatsapp_message(text).to(to)),
+        "twilio" => pretty(&twilio_message(text)),
+        "netgsm" => pretty(&NetgsmMessage::create(text).to(to)),
+        "iletimerkezi" => pretty(&IletimerkeziMessage::create(text).iys(false).to(to)),
+        "mutlucell" => pretty(&MutlucellMessage::create(text).to(to)),
+        _ => Ok(String::new()),
+    }
+}
+
+/// Whether the credentials of a channel are set, so a real message can go out.
+pub fn is_configured(channel: &str) -> bool {
+    let config = laravel::config();
+
+    match channel {
+        "telegram" => !config.section::<TelegramConfig>().token.is_empty(),
+        "whatsapp" => {
+            let whatsapp = config.section::<WhatsappConfig>();
+            !whatsapp.phone_number_id.is_empty() && !whatsapp.access_token.is_empty()
+        }
+        "twilio" => {
+            let twilio = config.section::<TwilioConfig>();
+            !twilio.account_sid.is_empty() && (twilio.auth_token.is_some() || twilio.password.is_some())
+        }
+        "netgsm" => {
+            let netgsm = config.section::<NetgsmConfig>();
+            !netgsm.usercode.is_empty() && !netgsm.password.is_empty() && netgsm.header.is_some()
+        }
+        "iletimerkezi" => {
+            let iletimerkezi = config.section::<IletimerkeziConfig>();
+            !iletimerkezi.key.is_empty() && !iletimerkezi.hash.is_empty() && iletimerkezi.sender.is_some()
+        }
+        "mutlucell" => {
+            let mutlucell = config.section::<MutlucellConfig>();
+            !mutlucell.username.is_empty() && !mutlucell.password.is_empty()
+        }
+        _ => false,
+    }
+}
+
+/// Sends the alert for real. Only called when [`is_configured`] says so.
+pub async fn send(channel: &str, recipient: &DemoRecipient, text: &str) -> laravel::Result<()> {
+    let (channel, text) = (channel.to_owned(), text.to_owned());
+
+    match channel.as_str() {
+        "telegram" | "whatsapp" => notification::to(recipient).send(ChatAlert { channel, text }).await,
+        _ => notification::to(recipient).send(SmsAlert { channel, text }).await,
+    }
+}
+
+fn pretty(message: &impl Serialize) -> serde_json::Result<String> {
+    serde_json::to_string_pretty(message)
+}

@@ -1,0 +1,60 @@
+{% extends "layouts.app" %}
+
+{% block title %}Where am I{% endblock %}
+
+{% block content %}
+    <h1>Where am I</h1>
+    <p class="lead">
+        laravel-geoip looks up the visitor's address in a MaxMind database. This demo ships MaxMind's tiny test database
+        (fake records for a few documentation networks), so your own address most likely resolves to the default
+        location. Try one of the test addresses below.
+    </p>
+    <div class="uses"><span class="tag">laravel-geoip</span></div>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>Your address</h2>
+            <p><code>{{ visitor_ip }}</code>{% if visitor_default %} <span class="hint">not in the database (private, local or unknown), so this is the configured default location</span>{% endif %}</p>
+            <dl class="facts">
+                <dt>Country</dt><dd>{{ visitor.country or "-" }} {% if visitor.iso_code %}({{ visitor.iso_code }}){% endif %}</dd>
+                <dt>City</dt><dd>{{ visitor.city or "-" }}</dd>
+                <dt>Time zone</dt><dd>{{ visitor.timezone or "-" }}</dd>
+                <dt>Currency</dt><dd>{{ visitor.currency or "-" }}</dd>
+            </dl>
+        </section>
+
+        <section class="card">
+            <h2>Look up an address</h2>
+            <form method="GET" action="/where-am-i">
+                <div class="field">
+                    <label for="ip">IP address</label>
+                    <input type="text" id="ip" name="ip" value="{{ ip }}" placeholder="81.2.69.142">
+                    <span class="hint">
+                        Test addresses:
+                        {% for test_ip in test_ips %}<a href="/where-am-i?ip={{ test_ip }}">{{ test_ip }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+                    </span>
+                </div>
+                <button type="submit">Look up</button>
+            </form>
+
+            {% if error %}
+                <div class="alert alert-warn" style="margin-top:1rem">{{ error }}</div>
+            {% endif %}
+            {% if lookup %}
+                <dl class="facts" style="margin-top:1rem">
+                    <dt>Country</dt><dd>{{ lookup.country or "-" }} {% if lookup.iso_code %}({{ lookup.iso_code }}){% endif %}</dd>
+                    <dt>Region</dt><dd>{{ lookup.state_name or "-" }}</dd>
+                    <dt>City</dt><dd>{{ lookup.city or "-" }}</dd>
+                    <dt>Postal code</dt><dd>{{ lookup.postal_code or "-" }}</dd>
+                    <dt>Coordinates</dt><dd>{{ lookup.lat }}, {{ lookup.lon }}</dd>
+                    <dt>Time zone</dt><dd>{{ lookup.timezone or "-" }}</dd>
+                    <dt>Continent</dt><dd>{{ lookup.continent or "-" }}</dd>
+                    <dt>Currency</dt><dd>{{ lookup.currency or "-" }}</dd>
+                    <dt>Driver</dt><dd>{{ lookup.driver or "-" }}</dd>
+                </dl>
+            {% endif %}
+        </section>
+    </div>
+
+    <p class="hint">Drivers: {{ drivers }}. The test database is MaxMind-DB's <code>GeoIP2-City-Test.mmdb</code>, Apache-2.0 or MIT, see <code>resources/geoip/README.md</code>.</p>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "layouts.app" %}
+
+{% block title %}Redirects and missing URLs{% endblock %}
+
+{% block content %}
+    <h1>Redirects and missing URLs</h1>
+    <p class="lead">
+        laravel-404to301 adds a global middleware that looks at every 404. A matching rule turns it into a redirect;
+        anything else is recorded in <code>missing_urls</code>. Visit <a href="/old-post">/old-post</a> (redirects with
+        301) or <a href="/this-page-does-not-exist">/this-page-does-not-exist</a> (logged), then reload this page.
+    </p>
+    <div class="uses"><span class="tag">laravel-404to301</span></div>
+
+    <section class="card">
+        <h2>Rules</h2>
+        {% if rules %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>From</th><th>To</th><th>Code</th><th>Hits</th><th>Note</th></tr></thead>
+                    <tbody>
+                        {% for rule in rules %}
+                            <tr>
+                                <td><code>{{ rule.from_url }}</code></td>
+                                <td><code>{{ rule.to_url }}</code></td>
+                                <td>{{ rule.redirect_code }}</td>
+                                <td>{{ rule.hits }}</td>
+                                <td>{{ rule.note or "" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No rules yet. <code>cargo run -- db:seed</code> adds one, <code>cargo run -- redirect:sync file.csv</code> imports more.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Missing URLs</h2>
+        {% if missing %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>URL</th><th>Hits</th><th>Last seen</th><th>Referer</th></tr></thead>
+                    <tbody>
+                        {% for row in missing %}
+                            <tr>
+                                <td><code>{{ row.url }}</code></td>
+                                <td>{{ row.hit_count }}</td>
+                                <td>{{ row.last_seen_at|date("%Y-%m-%d %H:%M") if row.last_seen_at else "-" }}</td>
+                                <td>{{ row.referer or "-" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>Nothing missing yet.</p>
+        {% endif %}
+        <p class="hint">Also on the console: <code>cargo run -- redirect:missing --sort=hits</code>.</p>
+    </section>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "layouts.app" %}
+
+{% block title %}Notifications and mail{% endblock %}
+
+{% block content %}
+    <h1>Notifications and mail</h1>
+    <p class="lead">
+        Six notification channels and three mail transports, all registered at once. By default nothing real is
+        sent: the page shows the payload the channel would send, and email goes to the <code>log</code> mailer. A
+        channel or mailer sends for real only when its credentials are set in <code>.env</code> (see
+        <code>.env.example</code>).
+    </p>
+    <div class="uses">
+        {% for channel in channels %}<span class="tag">laravel-{{ channel[0] }}</span>{% endfor %}
+        {% for mailer in mailers %}<span class="tag">laravel-{{ mailer[0] }}</span>{% endfor %}
+    </div>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>Send a demo notification</h2>
+            <form method="POST" action="/notifications">
+                {{ csrf_field() }}
+                <div class="field">
+                    <label for="channel">Channel</label>
+                    <select id="channel" name="channel">
+                        {% for channel in channels %}
+                            <option value="{{ channel[0] }}"{% if old("channel", "telegram") == channel[0] %} selected{% endif %}>{{ channel[0] }} {{ "(live)" if channel[1] else "(preview only)" }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="to">Recipient</label>
+                    <input type="text" id="to" name="to" value="{{ old('to', '05321234567') }}" class="{{ 'invalid' if error('to') }}">
+                    <span class="hint">A Telegram chat id, or a phone number (05XX for the Turkish SMS providers, E.164 for Twilio and WhatsApp).</span>
+                    {% if error("to") %}<p class="error-text">{{ error("to") }}</p>{% endif %}
+                </div>
+                <div class="field">
+                    <label for="text">Message</label>
+                    <textarea id="text" name="text" class="{{ 'invalid' if error('text') }}">{{ old('text', 'Siparişiniz yola çıktı.') }}</textarea>
+                    {% if error("text") %}<p class="error-text">{{ error("text") }}</p>{% endif %}
+                </div>
+                <button type="submit">Send</button>
+            </form>
+
+            {% if notification %}
+                <div style="margin-top:1rem">
+                    {% if notification.error %}
+                        <div class="alert alert-error">{{ notification.target }}: {{ notification.error }}</div>
+                    {% elif notification.sent %}
+                        <div class="alert alert-ok">Sent through {{ notification.target }}.</div>
+                    {% else %}
+                        <div class="alert alert-warn">Preview only: {{ notification.target }} has no credentials, so nothing was sent. The payload was written to the log.</div>
+                    {% endif %}
+                    <h3>Payload</h3>
+                    <pre>{{ notification.payload }}</pre>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>Send a demo email</h2>
+            <form method="POST" action="/mail">
+                {{ csrf_field() }}
+                <div class="field">
+                    <label for="mailer">Mailer</label>
+                    <select id="mailer" name="mailer">
+                        {% for mailer in mailers %}
+                            <option value="{{ mailer[0] }}"{% if old("mailer", "postmark") == mailer[0] %} selected{% endif %}>{{ mailer[0] }} {{ "(live)" if mailer[1] else "(log only)" }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="mail_to">To</label>
+                    <input type="email" id="mail_to" name="to" value="{{ old('to', 'jane@example.com') }}">
+                </div>
+                <div class="field">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" value="{{ old('subject', 'Hello from OzSuite') }}" class="{{ 'invalid' if error('subject') }}">
+                    {% if error("subject") %}<p class="error-text">{{ error("subject") }}</p>{% endif %}
+                </div>
+                <div class="field">
+                    <label for="body">Body</label>
+                    <textarea id="body" name="body" class="{{ 'invalid' if error('body') }}">{{ old('body', 'This email was built with the framework mailer and handed to an OzSuite transport.') }}</textarea>
+                    {% if error("body") %}<p class="error-text">{{ error("body") }}</p>{% endif %}
+                </div>
+                <button type="submit">Send</button>
+            </form>
+
+            {% if mail %}
+                <div style="margin-top:1rem">
+                    {% if mail.error %}
+                        <div class="alert alert-error">{{ mail.target }}: {{ mail.error }}</div>
+                    {% elif mail.sent %}
+                        <div class="alert alert-ok">Sent through {{ mail.target }}.</div>
+                    {% else %}
+                        <div class="alert alert-warn">Log only: {{ mail.target }} has no credentials, so the email went to the <code>log</code> mailer.</div>
+                    {% endif %}
+                    <h3>Rendered email</h3>
+                    <pre>{{ mail.payload }}</pre>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="card">
+        <h2>Status</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Package</th><th>Mode</th><th>Enable real sending with</th></tr></thead>
+                <tbody>
+                    {% set env_vars = {
+                        "telegram": "TELEGRAM_BOT_TOKEN",
+                        "whatsapp": "WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ACCESS_TOKEN",
+                        "twilio": "TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM",
+                        "netgsm": "NETGSM_USERCODE, NETGSM_PASSWORD, NETGSM_HEADER",
+                        "iletimerkezi": "ILETIMERKEZI_KEY, ILETIMERKEZI_HASH, ILETIMERKEZI_SENDER",
+                        "mutlucell": "MUTLUCELL_USERNAME, MUTLUCELL_PASSWORD",
+                        "mailgun": "MAILGUN_DOMAIN, MAILGUN_SECRET",
+                        "postmark": "POSTMARK_API_KEY",
+                        "sendgrid": "SENDGRID_API_KEY"
+                    } %}
+                    {% for item in channels + mailers %}
+                        <tr>
+                            <td>laravel-{{ item[0] }}</td>
+                            <td>{% if item[1] %}<span class="status ok">live</span>{% else %}<span class="status off">preview</span>{% endif %}</td>
+                            <td><code>{{ env_vars[item[0]] }}</code></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

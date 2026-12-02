@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}OzSuite demo{% endblock %} · OzSuite for Laravel Rust</title>
+        <meta name="description" content="A showcase application for the OzSuite community packages for Laravel Rust.">
+        <link rel="stylesheet" href="/css/app.css">
+        {{ breadcrumbs_json_ld|safe }}
+        {% block head %}{% endblock %}
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="container">
+                <a class="brand" href="/">Oz<span>Suite</span> demo</a>
+                <nav class="nav" aria-label="Demo pages">
+                    {% for page in pages %}
+                        <a href="{{ page.path }}"{% if current_path[:page.path|length] == page.path %} class="active" aria-current="page"{% endif %}>{{ page.title }}</a>
+                    {% endfor %}
+                </nav>
+            </div>
+        </header>
+
+        <main class="container">
+            {{ breadcrumbs|safe }}
+
+            {% if session("status") %}
+                <div class="alert alert-ok" role="status">{{ session("status") }}</div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="container">
+                <p>OzSuite packages are community packages, not official Laravel packages.</p>
+                <p>
+                    Built with <a href="https://laravel.com/rust">Laravel Rust</a> and
+                    <a href="https://github.com/ozkanozcan/laravel-rust-packages">26 OzSuite packages</a> by Özkan Özcan. MIT licensed.
+                </p>
+            </div>
+        </footer>
+        {% block scripts %}{% endblock %}
+    </body>
+</html>
