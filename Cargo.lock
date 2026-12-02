@@ -1947,7 +1947,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-404to301"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "csv",
  "laravel-rust",
@@ -1960,7 +1960,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-barcode"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "barcoders",
  "laravel-rust",
@@ -1970,7 +1970,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-breadcrumbs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "laravel-rust",
  "serde",
@@ -1980,7 +1980,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-captcha"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "laravel-rust",
  "reqwest",
@@ -1993,7 +1993,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-geoip"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "flate2",
  "laravel-rust",
@@ -2009,7 +2009,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-hashids"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "laravel-rust",
  "thiserror",
@@ -2036,7 +2036,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-iletimerkezi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jiff 0.2.46",
  "laravel-rust",
@@ -2050,7 +2050,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-mailgun"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "laravel-rust",
@@ -2085,7 +2085,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-netgsm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jiff 0.2.46",
  "laravel-rust",
@@ -2109,7 +2109,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-postmark"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "laravel-rust",
@@ -2122,7 +2122,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-purifier"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ammonia",
  "laravel-rust",
@@ -2131,7 +2131,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-qrcode"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "laravel-rust",
  "png",
@@ -2712,7 +2712,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-sendgrid"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "laravel-rust",
@@ -2725,7 +2725,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-slug"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "deunicode",
  "laravel-rust",
@@ -2734,7 +2734,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-sqids"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "laravel-rust",
  "sqids",
@@ -2743,7 +2743,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-telegram"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "laravel-rust",
  "reqwest",
@@ -2770,7 +2770,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-twilio"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "laravel-rust",
  "reqwest",
@@ -2809,7 +2809,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-whatsapp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "laravel-rust",
  "reqwest",

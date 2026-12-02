@@ -5,6 +5,8 @@ use laravel_purifier::Purifier;
 
 #[laravel::test(app = support::app)]
 async fn valid_values_pass_and_are_formatted(app: Application) {
+    let _siteverify = support::turnstile_passes();
+
     app.post("/validation")
         .form([
             ("iban", "tr33 0006 1005 1978 6457 8413 26"),
@@ -27,6 +29,8 @@ async fn valid_values_pass_and_are_formatted(app: Application) {
 
 #[laravel::test(app = support::app)]
 async fn invalid_values_fail_with_field_errors(app: Application) {
+    let _siteverify = support::turnstile_passes();
+
     app.post("/validation")
         .form([
             ("iban", "TR33 0006 1005 1978 6457 8413 27"),
@@ -45,6 +49,8 @@ async fn invalid_values_fail_with_field_errors(app: Application) {
 
 #[laravel::test(app = support::app)]
 async fn other_national_id_kinds_are_checked_too(app: Application) {
+    let _siteverify = support::turnstile_passes();
+
     for (kind, valid, invalid) in [
         ("br_cpf", "111.444.777-35", "111.444.777-36"),
         ("es_dni", "12345678Z", "12345678A"),
@@ -80,6 +86,8 @@ async fn the_captcha_is_required(app: Application) {
 
 #[laravel::test(app = support::app)]
 async fn untrusted_html_is_sanitized(app: Application) {
+    let _siteverify = support::turnstile_passes();
+
     app.post("/validation")
         .form([
             ("id_kind", "tr_tckn"),
@@ -94,4 +102,21 @@ async fn untrusted_html_is_sanitized(app: Application) {
     let purifier = app.resolve::<Purifier>().await;
 
     assert_eq!(purifier.clean("<b>ok</b><script>alert(1)</script>"), "<b>ok</b>");
+}
+
+#[laravel::test(app = support::app)]
+async fn a_token_that_siteverify_rejects_fails_the_captcha_field(app: Application) {
+    let siteverify = support::turnstile_fails();
+
+    app.post("/validation")
+        .form([
+            ("id_kind", "tr_tckn"),
+            ("national_id", "10000000146"),
+            ("cf-turnstile-response", support::TURNSTILE_TOKEN),
+        ])
+        .await
+        .assert_unprocessable()
+        .assert_dont_see("Every value passed.");
+
+    siteverify.assert_sent_count(1);
 }

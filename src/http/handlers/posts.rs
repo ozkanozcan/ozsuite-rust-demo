@@ -72,11 +72,11 @@ pub async fn show(breadcrumbs: Inject<Breadcrumbs>, Bound(post): Bound<Encoded<P
 
     Ok(view("posts.show", data! { post, ids })
         .with_html(
-            "breadcrumbs",
+            "page_breadcrumbs",
             laravel::view::Html::raw(trail.html(&HtmlOptions::new(Style::Bootstrap5))),
         )
         .with_html(
-            "breadcrumbs_json_ld",
+            "page_breadcrumbs_json_ld",
             laravel::view::Html::raw(trail.json_ld_script(Some(&base_url))),
         ))
 }

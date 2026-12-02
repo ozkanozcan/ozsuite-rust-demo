@@ -43,8 +43,8 @@ Then open <http://127.0.0.1:8000>.
 | Notifications and mail: a demo message through each channel, a demo email through the chosen mailer | `/notifications` | laravel-telegram, laravel-whatsapp, laravel-twilio, laravel-netgsm, laravel-iletimerkezi, laravel-mutlucell, laravel-mailgun, laravel-postmark, laravel-sendgrid |
 | Redirect rules and the log of missing URLs | `/admin/redirects` | laravel-404to301 |
 
-Every page also uses laravel-breadcrumbs: a small middleware shares the trail of the matched route,
-as HTML and as a JSON-LD `<script>`, with every view. Try <http://127.0.0.1:8000/old-post> (a 301
+Every page also uses laravel-breadcrumbs: the layout calls the `breadcrumbs()` and `breadcrumbs_json_ld()`
+template functions, which render the trail of the matched route as HTML and as a JSON-LD `<script>`. Try <http://127.0.0.1:8000/old-post> (a 301
 from a seeded laravel-404to301 rule) and any unknown URL (it shows up on `/admin/redirects`).
 
 ## Nothing is sent by default
@@ -105,7 +105,7 @@ SQLite database. They check that every page answers 200 and that each demo works
 and failures, QR codes as SVG and PNG, the Turkish holidays of 2026 (including 2026-03-20), the slug of
 "Çalışma Şekli" (`calisma-sekli`), Sqids round trips, the 301 of `/old-post`, the missing-URL log,
 sanitized HTML, the GeoIP test addresses, and notifications and mail through the framework's fakes.
-No test touches the network: the Turnstile siteverify is a local stub.
+No test touches the network: the Turnstile siteverify is answered by the framework's `client::fake()`.
 
 ## Project layout
 

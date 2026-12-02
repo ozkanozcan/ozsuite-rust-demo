@@ -2,7 +2,7 @@ use laravel::mail::{self, Message};
 use laravel::prelude::*;
 use laravel::view::View;
 use laravel_mailgun::MailgunConfig;
-use laravel_postmark::PostmarkSettings;
+use laravel_postmark::PostmarkConfig;
 use laravel_sendgrid::SendGridConfig;
 
 use crate::http::handlers::notifications::{Outcome, page};
@@ -60,7 +60,7 @@ pub fn is_configured(mailer: &str) -> bool {
             let mailgun = config.section::<MailgunConfig>();
             !mailgun.domain.is_empty() && !mailgun.secret.is_empty()
         }
-        "postmark" => !config.section::<PostmarkSettings>().token.is_empty(),
+        "postmark" => !config.section::<PostmarkConfig>().token.is_empty(),
         "sendgrid" => config
             .section::<SendGridConfig>()
             .api_key
