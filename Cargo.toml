@@ -80,6 +80,6 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
-# A smaller binary for the container image.
+# A smaller binary: no symbol tables in release builds.
 [profile.release]
 strip = true
