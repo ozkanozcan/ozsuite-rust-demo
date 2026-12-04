@@ -117,6 +117,35 @@ ticked does the rule call the European Commission's VIES service.
 - **National ids.** The examples on the page (TR TCKN `10000000146`, BR CPF `111.444.777-35`, ES DNI
   `12345678Z`) are synthetic.
 
+## Public demo
+
+The demo runs publicly at <https://rustdemo.ozkanozcan.com> with `DEMO_PUBLIC=true` (off by default, so a local
+run is unchanged). Public mode (`src/demo.rs`) changes this:
+
+- Nothing is sent to a provider, whatever credentials are set: notifications, mail (log mailer only), payments,
+  OpenAI, geocoding and the VIES check show their request preview, and the Turnstile token is not sent to
+  Cloudflare's siteverify. GeoIP uses only the local MaxMind database.
+- Rate limits per client with the framework's `Throttle`: 10 state-changing requests a minute (100 an hour),
+  60 rendered images, GraphQL queries and generators a minute, 120 other requests a minute. Bodies are capped at
+  256 KB (GraphQL at 16 KB), query strings at 2 KB, GraphQL queries at depth 6 and complexity 200.
+- Visitor posts are capped at 50 (the oldest is dropped), the post history at 500 revisions, demo shipments at
+  20 and recorded missing URLs at 500. Redirects that leave the site are refused.
+- Every response carries `X-Robots-Tag: noindex, nofollow`, a Content-Security-Policy and other security headers;
+  `/robots.txt` disallows everything. The proxy's `X-Forwarded-*` headers are trusted.
+- The SQLite database lives on the machine's ephemeral disk: the container runs `migrate:fresh --seed` and
+  `turkiye:seed` on every start, and a tick rebuilds it in the running server every 6 hours
+  (`DEMO_RESET_MINUTES`).
+- Every page shows a banner saying so.
+
+It is deployed to Fly.io with the `Dockerfile` (a release build on `rust:1.99.1-slim-trixie`, run as a non-root
+user on `debian:trixie-slim`) and `fly.toml` (app `ozsuite-rust-demo`, region `fra`, machines that stop when idle).
+`APP_KEY` is a Fly secret:
+
+```shell
+fly secrets set APP_KEY="base64:$(openssl rand -base64 32)"
+fly deploy
+```
+
 ## Packages from crates.io
 
 Every OzSuite package comes from crates.io by version (`laravel-telegram = "0.1"` and so on). To try local
@@ -142,6 +171,7 @@ No test touches the network: the Turnstile siteverify is answered by the framewo
 - `src/app.rs`: the providers of all 46 packages, demo defaults, a purifier profile, middleware and routes.
 - `src/breadcrumbs.rs`: the breadcrumb definitions, bound to the handlers.
 - `src/catalog.rs`: the package list of the home page.
+- `src/demo.rs`: public demo mode (`DEMO_PUBLIC`).
 - `src/http/handlers/`: one module per resource.
 - `src/models/post.rs`: the `Post` model with the slug hooks and the Sqids route binding.
 - `src/notifications.rs`: the demo notifications and their payload previews.
