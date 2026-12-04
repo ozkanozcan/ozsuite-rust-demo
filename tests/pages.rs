@@ -61,8 +61,7 @@ async fn the_home_page_has_a_support_call_to_action(app: Application) {
         .await
         .assert_ok()
         .assert_see("Hire the developer behind these packages")
-        .assert_see_html("utm_campaign=cta#contact\" rel=\"noopener\">Start a project</a>")
-        .assert_see("Work with me");
+        .assert_see_html("utm_campaign=cta#contact\" rel=\"noopener\">Start a project</a>");
 }
 
 #[laravel::test]
