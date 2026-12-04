@@ -263,7 +263,7 @@ async fn robots_txt_allows_the_canonical_host_only(app: Application) {
         .await
         .assert_ok()
         .assert_header("content-type", "text/plain; charset=utf-8")
-        .assert_see("User-agent: *\nAllow: /\nDisallow: /graphql\n")
+        .assert_see("User-agent: *\nAllow: /\nDisallow: /graphql$\nDisallow: /graphql?\n")
         .assert_see("Sitemap: https://demo.example.com/sitemap.xml");
 
     app.get("/robots.txt")

@@ -207,7 +207,7 @@ pub fn robots_txt(config: &Config, host: &str) -> String {
     };
 
     format!(
-        "User-agent: *\nAllow: /\nDisallow: {graphql}\n\nSitemap: {}/sitemap.xml\n",
+        "User-agent: *\nAllow: /\nDisallow: {graphql}$\nDisallow: {graphql}?\n\nSitemap: {}/sitemap.xml\n",
         canonical_base(config)
     )
 }
