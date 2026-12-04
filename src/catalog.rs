@@ -14,6 +14,8 @@ pub struct Package {
 pub struct Page {
     pub title: &'static str,
     pub path: &'static str,
+    /// The meta description of the page, 110 to 155 characters, unique among the pages.
+    pub description: &'static str,
 }
 
 /// A menu of the navigation.
@@ -23,45 +25,119 @@ pub struct PageGroup {
     pub pages: &'static [Page],
 }
 
-const fn page(title: &'static str, path: &'static str) -> Page {
-    Page { title, path }
+const fn page(title: &'static str, path: &'static str, description: &'static str) -> Page {
+    Page {
+        title,
+        path,
+        description,
+    }
 }
 
 /// The navigation, one menu per group.
 pub const PAGE_GROUPS: &[PageGroup] = &[
     PageGroup {
         title: "Forms",
-        pages: &[page("Address", "/address"), page("Validation", "/validation")],
+        pages: &[
+            page(
+                "Address",
+                "/address",
+                "An address form with dependent country, state and city dropdowns, Turkish provinces and districts, and postal codes checked per country.",
+            ),
+            page(
+                "Validation",
+                "/validation",
+                "One form to try IBAN, EU VAT number, Turkish national ID and captcha validation rules from OzSuite packages for Laravel Rust, with live results.",
+            ),
+        ],
     },
     PageGroup {
         title: "Content",
         pages: &[
-            page("Blog", "/posts"),
-            page("Insights", "/insights"),
-            page("Codes", "/codes"),
-            page("Calendar", "/calendar"),
-            page("Redirects", "/admin/redirects"),
+            page(
+                "Blog",
+                "/posts",
+                "A small blog built with Laravel Rust: create and edit posts, sanitised rich text, short Sqids URLs, revision history, filtering and column sorting.",
+            ),
+            page(
+                "Insights",
+                "/insights",
+                "Charts of blog posts grouped by period with one query, drawn as plain server-side SVG with no script and no chart library, using laravel-trend.",
+            ),
+            page(
+                "Codes",
+                "/codes",
+                "Generate QR codes and 1D barcodes (Code 128, EAN, UPC) as SVG or PNG on the fly with the OzSuite QR code and barcode packages for Laravel Rust.",
+            ),
+            page(
+                "Calendar",
+                "/calendar",
+                "Look up public holidays and count business days for any country with the OzSuite holidays package, a date helper for Laravel Rust applications.",
+            ),
+            page(
+                "Redirects",
+                "/admin/redirects",
+                "Browse the missing URLs the app has recorded and the redirect rules that turn a 404 into a 301, using the OzSuite 404 to 301 package for Laravel Rust.",
+            ),
         ],
     },
     PageGroup {
         title: "People",
         pages: &[
-            page("Access", "/access"),
-            page("Visitor", "/visitor"),
-            page("Where am I", "/where-am-i"),
+            page(
+                "Access",
+                "/access",
+                "Compare the Bouncer and Laratrust authorization packages on the same seeded users, and try two-factor authentication with Google2FA codes.",
+            ),
+            page(
+                "Visitor",
+                "/visitor",
+                "See what the server can tell about a visitor: browser, platform and device from the User-Agent, the client address behind Cloudflare, and an avatar.",
+            ),
+            page(
+                "Where am I",
+                "/where-am-i",
+                "Look up a visitor address in a local MaxMind database with the OzSuite GeoIP package for Laravel Rust. The demo ships the tiny MaxMind test database.",
+            ),
         ],
     },
     PageGroup {
         title: "Commerce",
-        pages: &[page("Payments", "/payments"), page("Shipping", "/shipping")],
+        pages: &[
+            page(
+                "Payments",
+                "/payments",
+                "Preview checkout requests for Mollie, PayPal and PayTR with the OzSuite payment packages for Laravel Rust. Nothing is charged in the public demo.",
+            ),
+            page(
+                "Shipping",
+                "/shipping",
+                "Create demo shipments, check their status and step through tracking events for Turkish carriers with the OzSuite shipping package for Laravel Rust.",
+            ),
+        ],
     },
     PageGroup {
         title: "Services",
         pages: &[
-            page("Notifications", "/notifications"),
-            page("AI and maps", "/ai"),
-            page("GraphQL", "/graphql-demo"),
-            page("Developer", "/developer"),
+            page(
+                "Notifications",
+                "/notifications",
+                "Preview Telegram, WhatsApp, SMS and mail notifications from the OzSuite channel packages for Laravel Rust. Nothing is sent in the public demo.",
+            ),
+            page(
+                "AI and maps",
+                "/ai",
+                "Preview an OpenAI prompt and a Google geocoding request built by the OzSuite packages for Laravel Rust. The public demo shows requests, not replies.",
+            ),
+            page(
+                "GraphQL",
+                "/graphql-demo",
+                "Run GraphQL queries against posts and users with the OzSuite Lighthouse package for Laravel Rust, a schema built from directives, with query limits.",
+            ),
+            page(
+                "Developer",
+                "/developer",
+                "See migrations generated from the SQLite schema of this demo and seeders generated from its first rows, shown here instead of written to disk.",
+            ),
         ],
     },
 ];

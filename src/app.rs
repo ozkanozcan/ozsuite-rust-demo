@@ -15,7 +15,7 @@ use laravel_turkiye_kargo::KargoService;
 use crate::http::middleware::share_page_context;
 use crate::models::{Post, User};
 use crate::shipping::DemoCarriers;
-use crate::{breadcrumbs, catalog, demo, routes};
+use crate::{breadcrumbs, catalog, demo, routes, seo};
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
@@ -104,6 +104,8 @@ pub fn configure() -> ApplicationBuilder {
             views.share("asset_version", demo::asset_version());
             views.share("packages", catalog::PACKAGES);
             views.share("page_groups", catalog::page_groups());
+            views.share("seo", seo::Seo::new(config, None));
+            seo::init();
         })
         .with_middleware(|middleware, config| {
             middleware.append(laravel_cloudflare::integration::cloudflare_client_ip);

@@ -10,6 +10,7 @@ pub mod notifications;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
+pub mod seo;
 pub mod shipping;
 pub mod testing;
 

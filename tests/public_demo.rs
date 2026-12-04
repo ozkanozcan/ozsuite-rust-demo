@@ -20,6 +20,17 @@ fn public_app() -> Application {
         .create()
 }
 
+/// The public demo as deployed: a custom domain first, then the `*.laravel.cloud` host.
+fn hosted_app() -> Application {
+    app::testing::configure()
+        .with_envs([
+            ("DEMO_PUBLIC", "true"),
+            ("DEMO_HOSTS", "demo.example.com, *.laravel.cloud"),
+        ])
+        .seed(app::seeders::database)
+        .create()
+}
+
 /// The public demo with provider credentials set, as if someone set them by mistake: still nothing may be sent.
 fn public_app_with_credentials() -> Application {
     app::testing::configure()
@@ -130,11 +141,10 @@ async fn the_database_is_rebuilt_by_a_tick(app: Application) -> laravel::Result<
 }
 
 #[laravel::test(app = public_app)]
-async fn every_response_carries_robots_and_security_headers(app: Application) {
+async fn every_response_carries_security_headers(app: Application) {
     for path in ["/", "/codes", "/this-page-does-not-exist", "/css/app.css"] {
         app.get(path)
             .await
-            .assert_header("x-robots-tag", "noindex, nofollow")
             .assert_header("x-content-type-options", "nosniff")
             .assert_header("x-frame-options", "DENY")
             .assert_header("referrer-policy", "strict-origin-when-cross-origin")
@@ -148,13 +158,215 @@ async fn every_response_carries_robots_and_security_headers(app: Application) {
     let csp = demo::CONTENT_SECURITY_POLICY;
     assert!(!csp.contains("unsafe-eval"));
 
-    app.get("/robots.txt")
+    app.get("/").await.assert_ok().assert_see(demo::BANNER);
+}
+
+/// The paths of the home page and of every page in the navigation.
+fn indexable_paths() -> Vec<&'static str> {
+    std::iter::once("/")
+        .chain(app::catalog::pages().map(|page| page.path))
+        .collect()
+}
+
+#[laravel::test(app = hosted_app)]
+async fn indexable_pages_on_the_canonical_host_may_be_indexed(app: Application) {
+    for path in indexable_paths() {
+        let response = app.get(path).header("host", "demo.example.com").await;
+        response
+            .assert_ok()
+            .assert_header_missing("x-robots-tag")
+            .assert_see(&format!(
+                "<link rel=\"canonical\" href=\"https://demo.example.com{path}\">"
+            ));
+    }
+}
+
+#[laravel::test(app = hosted_app)]
+async fn the_head_carries_open_graph_and_twitter_tags(app: Application) {
+    app.get("/codes?utm=1")
+        .header("host", "demo.example.com")
         .await
         .assert_ok()
-        .assert_see("Disallow: /")
-        .assert_header("x-robots-tag", "noindex, nofollow");
+        .assert_see("<link rel=\"canonical\" href=\"https://demo.example.com/codes\">")
+        .assert_see("<title>QR codes and barcodes · OzSuite for Laravel Rust</title>")
+        .assert_see("<meta property=\"og:type\" content=\"website\">")
+        .assert_see("<meta property=\"og:site_name\" content=\"OzSuite for Laravel Rust\">")
+        .assert_see("<meta property=\"og:title\" content=\"QR codes and barcodes · OzSuite for Laravel Rust\">")
+        .assert_see("<meta property=\"og:url\" content=\"https://demo.example.com/codes\">")
+        .assert_see("<meta property=\"og:image\" content=\"https://demo.example.com/img/og.jpg\">")
+        .assert_see("<meta property=\"og:image:width\" content=\"1200\">")
+        .assert_see("<meta property=\"og:image:height\" content=\"630\">")
+        .assert_see("<meta property=\"og:image:alt\"")
+        .assert_see("<meta name=\"twitter:card\" content=\"summary_large_image\">")
+        .assert_see("<meta name=\"twitter:image\" content=\"https://demo.example.com/img/og.jpg\">")
+        .assert_dont_see("application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\"");
+}
 
-    app.get("/").await.assert_ok().assert_see(demo::BANNER);
+#[laravel::test(app = hosted_app)]
+async fn the_home_page_has_its_title_and_structured_data(app: Application) {
+    let packages = app::catalog::PACKAGES.len();
+
+    app.get("/")
+        .header("host", "demo.example.com")
+        .await
+        .assert_ok()
+        .assert_see(&format!(
+            "<title>OzSuite for Laravel Rust: {packages} packages in one live demo</title>"
+        ))
+        .assert_see("\"@type\":\"WebSite\"")
+        .assert_see("\"@type\":\"Person\"")
+        .assert_see("\"name\":\"Özkan Özcan\"")
+        .assert_see("\"sameAs\":[\"https://github.com/ozkanozcan\"]")
+        .assert_see("\"@type\":\"SoftwareSourceCode\"")
+        .assert_see("\"codeRepository\":\"https://github.com/ozkanozcan/ozsuite-rust-demo\"")
+        .assert_see("\"@type\":\"BreadcrumbList\"");
+}
+
+#[laravel::test(app = hosted_app)]
+async fn other_hosts_and_other_paths_are_noindex(app: Application) {
+    // The same page on the `*.laravel.cloud` host.
+    app.get("/codes")
+        .header("host", "demo-main-abc123.laravel.cloud")
+        .await
+        .assert_ok()
+        .assert_header("x-robots-tag", "noindex, follow")
+        .assert_see("<link rel=\"canonical\" href=\"https://demo.example.com/codes\">");
+
+    // Pages that are not in the navigation, images, API endpoints and error pages, on the canonical host.
+    for path in [
+        "/posts/create",
+        "/codes/qr.svg",
+        "/api/health",
+        "/this-page-does-not-exist",
+        "/css/app.css",
+        "/robots.txt",
+        "/llms.txt",
+    ] {
+        app.get(path)
+            .header("host", "demo.example.com")
+            .await
+            .assert_header("x-robots-tag", "noindex, follow");
+    }
+
+    // A form result is not an indexable page either.
+    app.post("/address")
+        .header("host", "demo.example.com")
+        .form([("street", "x")])
+        .await
+        .assert_header("x-robots-tag", "noindex, follow");
+}
+
+#[laravel::test(app = hosted_app)]
+async fn robots_txt_allows_the_canonical_host_only(app: Application) {
+    app.get("/robots.txt")
+        .header("host", "demo.example.com")
+        .await
+        .assert_ok()
+        .assert_header("content-type", "text/plain; charset=utf-8")
+        .assert_see("User-agent: *\nAllow: /\nDisallow: /graphql\n")
+        .assert_see("Sitemap: https://demo.example.com/sitemap.xml");
+
+    app.get("/robots.txt")
+        .header("host", "demo-main-abc123.laravel.cloud")
+        .await
+        .assert_ok()
+        .assert_see("User-agent: *\nDisallow: /\n")
+        .assert_dont_see("Allow: /")
+        .assert_dont_see("Sitemap:");
+}
+
+#[laravel::test(app = hosted_app)]
+async fn the_sitemap_lists_every_indexable_page(app: Application) {
+    let response = app.get("/sitemap.xml").header("host", "demo.example.com").await;
+
+    response
+        .assert_ok()
+        .assert_header("content-type", "application/xml")
+        .assert_see("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
+        .assert_see("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">");
+
+    let paths = indexable_paths();
+    for path in &paths {
+        response.assert_see(&format!("<loc>https://demo.example.com{path}</loc>"));
+    }
+    assert_eq!(response.text().matches("<loc>").count(), paths.len());
+    assert_eq!(response.text().matches("<lastmod>").count(), paths.len());
+    assert!(!response.text().contains("laravel.cloud"));
+}
+
+#[laravel::test(app = hosted_app)]
+async fn llms_txt_lists_the_pages_and_the_source(app: Application) {
+    let response = app.get("/llms.txt").header("host", "demo.example.com").await;
+
+    response
+        .assert_ok()
+        .assert_header("content-type", "text/plain; charset=utf-8")
+        .assert_see("# OzSuite for Laravel Rust\n\n> ")
+        .assert_see("\n## Pages\n")
+        .assert_see("- [Home](https://demo.example.com/): ")
+        .assert_see("\n## Source\n")
+        .assert_see("https://github.com/ozkanozcan/ozsuite-rust-demo")
+        .assert_see("https://ozkanozcan.com");
+
+    for page in app::catalog::pages() {
+        response.assert_see(&format!(
+            "- [{}](https://demo.example.com{}): {}\n",
+            page.title, page.path, page.description
+        ));
+    }
+}
+
+#[test]
+fn the_page_descriptions_are_unique_and_the_right_length() {
+    let mut seen = std::collections::HashSet::new();
+    let home = app::seo::home_description();
+
+    for description in app::catalog::pages()
+        .map(|page| page.description)
+        .chain([home.as_str()])
+    {
+        let length = description.chars().count();
+        assert!((110..=155).contains(&length), "{length} characters: {description}");
+        assert!(seen.insert(description), "duplicate description: {description}");
+        assert!(!description.contains('\u{2014}'));
+    }
+}
+
+#[laravel::test(app = hosted_app)]
+async fn every_indexable_page_has_its_own_description(app: Application) {
+    for page in app::catalog::pages() {
+        app.get(page.path)
+            .header("host", "demo.example.com")
+            .await
+            .assert_ok()
+            .assert_see(&format!("<meta name=\"description\" content=\"{}\">", page.description));
+    }
+}
+
+#[laravel::test(app = public_app)]
+async fn without_demo_hosts_the_canonical_base_is_app_url(app: Application) {
+    // `APP_URL` is the canonical base, and the test client sends its host.
+    app.get("/codes")
+        .await
+        .assert_ok()
+        .assert_header_missing("x-robots-tag")
+        .assert_see("<link rel=\"canonical\" href=\"");
+}
+
+#[laravel::test(app = hosted_app)]
+async fn the_seo_files_are_rate_limited(app: Application) {
+    app.freeze_time();
+
+    for _ in 0..demo::PAGES_PER_MINUTE {
+        app.get("/sitemap.xml")
+            .header("host", "demo.example.com")
+            .await
+            .assert_ok();
+    }
+    app.get("/robots.txt")
+        .header("host", "demo.example.com")
+        .await
+        .assert_status(429);
 }
 
 #[laravel::test(app = public_app)]
@@ -348,7 +560,9 @@ async fn local_mode_is_unchanged(app: Application) {
         .assert_header_missing("content-security-policy")
         .assert_dont_see(demo::BANNER);
 
-    app.get("/robots.txt").await.assert_not_found();
+    for path in ["/robots.txt", "/sitemap.xml", "/llms.txt"] {
+        app.get(path).await.assert_not_found();
+    }
 }
 
 #[test]

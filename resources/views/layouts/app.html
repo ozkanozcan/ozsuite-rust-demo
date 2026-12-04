@@ -3,10 +3,26 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}OzSuite demo{% endblock %} · OzSuite for Laravel Rust</title>
-        <meta name="description" content="A showcase application for the OzSuite community packages for Laravel Rust.">
+        {% set page_title = seo.home_title or ((self.title()|trim) ~ " · OzSuite for Laravel Rust") %}
+        <title>{{ page_title }}</title>
+        <meta name="description" content="{{ seo.description }}">
+        {% if seo.canonical_url %}<link rel="canonical" href="{{ seo.canonical_url }}">{% endif %}
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ seo.site_name }}">
+        <meta property="og:title" content="{{ page_title }}">
+        <meta property="og:description" content="{{ seo.description }}">
+        {% if seo.canonical_url %}<meta property="og:url" content="{{ seo.canonical_url }}">{% endif %}
+        <meta property="og:image" content="{{ seo.image_url }}">
+        <meta property="og:image:width" content="{{ seo.image_width }}">
+        <meta property="og:image:height" content="{{ seo.image_height }}">
+        <meta property="og:image:alt" content="{{ seo.image_alt }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ page_title }}">
+        <meta name="twitter:description" content="{{ seo.description }}">
+        <meta name="twitter:image" content="{{ seo.image_url }}">
         <link rel="stylesheet" href="/css/app.css?v={{ asset_version }}">
         {% if page_breadcrumbs_json_ld %}{{ page_breadcrumbs_json_ld }}{% else %}{{ breadcrumbs_json_ld() }}{% endif %}
+        {% if seo.json_ld %}{{ seo.json_ld|safe }}{% endif %}
         {% block head %}{% endblock %}
     </head>
     <body>

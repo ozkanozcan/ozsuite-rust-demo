@@ -132,9 +132,15 @@ run is unchanged). Public mode (`src/demo.rs`) changes this:
   256 KB (GraphQL at 16 KB), query strings at 2 KB, GraphQL queries at depth 6 and complexity 200.
 - Visitor posts are capped at 50 (the oldest is dropped), the post history at 500 revisions, demo shipments at
   20 and recorded missing URLs at 500. Redirects that leave the site are refused.
-- Every response carries `X-Robots-Tag: noindex, nofollow`, a Content-Security-Policy and other security headers;
-  `/robots.txt` disallows everything. Rate limits use the client address the framework takes from Laravel
-  Cloud's proxy (`X-Forwarded-For`, trusted only on Cloud).
+- Every response carries a Content-Security-Policy and other security headers. Rate limits use the client address
+  the framework takes from Laravel Cloud's proxy (`X-Forwarded-For`, trusted only on Cloud).
+- Search engines and AI assistants may index the home page and the pages of the navigation, on the canonical
+  host only: `https://` plus the first `DEMO_HOSTS` entry (otherwise `APP_URL`). Every other response (other hosts
+  such as `*.laravel.cloud`, single posts, images, API endpoints, error pages) carries
+  `X-Robots-Tag: noindex, follow`. The pages have a canonical link, their own meta description and Open Graph and
+  Twitter tags; the home page adds JSON-LD. `/robots.txt` allows crawling (except the GraphQL endpoint) and names
+  `/sitemap.xml` on the canonical host and disallows everything elsewhere; `/llms.txt` lists the pages for AI
+  assistants. Descriptions live next to the page catalog in `src/catalog.rs`, the rest in `src/seo.rs`.
 - The SQLite database lives on the instance's ephemeral disk: `demo:start` runs `migrate:fresh --seed` and
   `turkiye:seed` whenever an instance starts, and a tick rebuilds it in the running server every 6 hours
   (`DEMO_RESET_MINUTES`).

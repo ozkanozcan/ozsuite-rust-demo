@@ -3,7 +3,7 @@
 //!
 //! When it is on, no visitor action reaches a provider (messaging, mail, payments, OpenAI, geocoding, VIES and the
 //! Turnstile siteverify call), writes are rate limited and capped, the GraphQL endpoint gets depth and complexity
-//! limits, every response carries robots and security headers, and the database is rebuilt every few hours.
+//! limits, every response carries security headers and, off the indexable pages, a noindex header, and the database is rebuilt every few hours.
 
 use laravel::config::{Config, Section};
 use laravel::http::middleware::{LimitBody, Throttle};
@@ -21,6 +21,7 @@ use laravel_revisionable::{Revision, Revisionable};
 use laravel_turkiye_kargo::{ShipmentEventRecord, ShipmentRecord};
 
 use crate::models::Post;
+use crate::seo;
 
 /// The `demo` configuration section.
 #[derive(Debug, Clone, Section)]
@@ -76,8 +77,6 @@ pub const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; script-src 'self'
      style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; \
      frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; \
      frame-ancestors 'none'";
-
-pub const ROBOTS_TXT: &str = "User-agent: *\nDisallow: /\n";
 
 /// Whether the application runs as the public demo.
 pub fn is_public() -> bool {
@@ -193,19 +192,25 @@ pub async fn prepare_database() -> laravel::Result<()> {
     Ok(())
 }
 
-/// Robots and security headers on every response, including error pages and static files, and a `robots.txt` that
-/// keeps crawlers out.
+/// Security headers on every response, including error pages and static files, and `X-Robots-Tag: noindex, follow`
+/// on every response that must stay out of the index, see [`seo::robots_directive`].
 #[middleware]
 pub async fn headers(request: Request, next: Next) -> Response {
-    let response = if request.path() == "/robots.txt" {
-        ROBOTS_TXT.with_header("content-type", "text/plain; charset=utf-8")
-    } else {
-        let origin = request.origin();
-        refuse_external_redirect(&origin, next.run(request).await)
+    let config = laravel::config();
+    let host = request.host();
+    let method = request.method().as_str().to_owned();
+    let path = request.path().to_owned();
+    let origin = request.origin();
+
+    let response = refuse_external_redirect(&origin, next.run(request).await);
+    let robots = seo::robots_directive(&config, &host, &method, &path, response.status().as_u16());
+
+    let response = match robots {
+        Some(directive) => response.with_header("x-robots-tag", directive),
+        None => response,
     };
 
     response.with_headers([
-        ("x-robots-tag", "noindex, nofollow"),
         ("x-content-type-options", "nosniff"),
         ("x-frame-options", "DENY"),
         ("referrer-policy", "strict-origin-when-cross-origin"),

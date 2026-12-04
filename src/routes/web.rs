@@ -5,9 +5,13 @@ use crate::http::handlers::{
     access, addresses, ai, barcodes, calendar, codes, developer, districts, graphql_demo, home, insights, locations,
     mails, notifications, payments, post_slugs, posts, provinces, qr_codes, redirects, shipping, validations, visitors,
 };
+use crate::seo;
 
 pub fn routes(route: &mut Router) {
     route.get("/", home::show);
+    route.get("/robots.txt", seo::robots);
+    route.get("/sitemap.xml", seo::sitemap);
+    route.get("/llms.txt", seo::llms);
 
     route.get("/address", addresses::create);
     route.post("/address", addresses::store);
