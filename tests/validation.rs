@@ -120,3 +120,43 @@ async fn a_token_that_siteverify_rejects_fails_the_captcha_field(app: Applicatio
 
     siteverify.assert_sent_count(1);
 }
+
+fn app_with_a_known_image_captcha() -> Application {
+    app::testing::configure()
+        .with_services(|app| {
+            app.singleton(async |_| {
+                Ok(laravel_captcha::image::ImageCaptcha::new().preset(
+                    "flat",
+                    laravel_captcha::image::Options::preset_flat().fixed_answer("k3y9"),
+                ))
+            });
+        })
+        .create()
+}
+
+#[laravel::test(app = app_with_a_known_image_captcha)]
+async fn the_image_captcha_accepts_the_answer_once(app: Application) {
+    app.get("/validation")
+        .await
+        .assert_ok()
+        .assert_see_html(r#"class="captcha-image""#);
+
+    let image = app.get("/captcha/flat").await;
+    image.assert_ok().assert_header("content-type", "image/jpeg");
+
+    app.post("/validation/image-captcha")
+        .with_cookies_from(&image)
+        .form([("image_captcha", "k3y9")])
+        .follow_redirects()
+        .await
+        .assert_ok()
+        .assert_see("The image captcha was solved.");
+
+    // The answer was used up.
+    app.post("/validation/image-captcha")
+        .with_cookies_from(&image)
+        .from("/validation")
+        .form([("image_captcha", "k3y9")])
+        .await
+        .assert_redirect_back_with_errors(&["image_captcha"]);
+}

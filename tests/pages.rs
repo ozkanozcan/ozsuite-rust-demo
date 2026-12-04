@@ -17,10 +17,24 @@ async fn every_page_renders(app: Application) {
         "/where-am-i",
         "/notifications",
         "/admin/redirects",
+        "/insights",
+        "/access",
+        "/visitor",
+        "/payments",
+        "/shipping",
+        "/ai",
+        "/graphql-demo",
+        "/developer",
     ] {
         let response = app.get(path).await;
 
-        assert_eq!(response.status(), 200, "{path} answered {}", response.status());
+        assert_eq!(
+            response.status(),
+            200,
+            "{path} answered {}: {}",
+            response.status(),
+            response.text().chars().take(2000).collect::<String>()
+        );
     }
 }
 
@@ -38,7 +52,7 @@ async fn the_home_page_lists_every_package(app: Application) {
             .assert_see_html(&format!("https://crates.io/crates/{}", package.name));
     }
 
-    assert_eq!(app::catalog::PACKAGES.len(), 26);
+    assert_eq!(app::catalog::PACKAGES.len(), 46);
 }
 
 #[laravel::test]
@@ -49,4 +63,36 @@ async fn pages_carry_breadcrumbs_and_json_ld(app: Application) {
         .assert_see_html(r#"<ol class="breadcrumb">"#)
         .assert_see_html(r#""@type":"BreadcrumbList""#)
         .assert_see("QR codes and barcodes");
+}
+
+#[test]
+fn every_catalog_package_is_a_dependency_and_registered() {
+    let manifest = include_str!("../Cargo.toml");
+    let app_rs = include_str!("../src/app.rs");
+    let dependencies: Vec<&str> = manifest
+        .lines()
+        .filter_map(|line| line.split_once(" = "))
+        .map(|(name, _)| name.trim())
+        .filter(|name| name.starts_with("laravel-") && *name != "laravel-rust")
+        .collect();
+
+    assert_eq!(dependencies.len(), app::catalog::PACKAGES.len());
+
+    for package in app::catalog::PACKAGES {
+        assert!(
+            dependencies.contains(&package.name),
+            "{} is not a dependency",
+            package.name
+        );
+
+        // laravel-trend has no service provider: it has no config, migration or command to register.
+        if package.name != "laravel-trend" {
+            let module = package.name.replace('-', "_");
+            assert!(
+                app_rs.contains(&format!("{module}::")),
+                "{} is not registered",
+                package.name
+            );
+        }
+    }
 }

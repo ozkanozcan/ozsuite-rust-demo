@@ -132,3 +132,103 @@ async fn missing_urls_are_logged_and_listed(app: Application) {
         .assert_see("/old-post")
         .assert_see("/a-page-that-never-existed");
 }
+
+#[laravel::test(app = support::seeded_app)]
+async fn the_list_is_filtered_by_the_query_string(app: Application) {
+    app.get("/posts?title=Kargo")
+        .await
+        .assert_ok()
+        .assert_see("Kargo takibi: not 1")
+        .assert_dont_see("Çalışma Şekli");
+
+    let cem = app::models::User::query()
+        .filter(app::models::User::email.eq("cem@example.com"))
+        .first()
+        .await
+        .unwrap()
+        .unwrap();
+
+    app.get(format!("/posts?author_id={}&title=%C4%9E%C3%BCzel", cem.id))
+        .await
+        .assert_ok()
+        .assert_see("Ğüzel Günler, Işıklı Yollar")
+        .assert_see("1 posts, page 1 of 1.");
+}
+
+#[laravel::test(app = support::seeded_app)]
+async fn columns_sort_with_links_that_toggle_the_direction(app: Application) {
+    let ascending = app.get("/posts?sort=title&direction=asc").await;
+    ascending
+        .assert_ok()
+        .assert_see_html("sort=title&amp;direction=desc")
+        .assert_see_html(r#"<i class="fa fa-sort-asc"></i>"#);
+
+    let text = ascending.text();
+    assert!(text.find("GraphQL sorguları").unwrap() < text.find("Önbellek ayarları").unwrap_or(usize::MAX));
+
+    app.get("/posts?sort=author.name&direction=desc").await.assert_ok();
+    app.get("/posts?sort=nope.name&direction=asc").await.assert_status(400);
+}
+
+#[laravel::test]
+async fn the_cached_list_is_flushed_when_a_post_changes(app: Application) -> laravel::Result<()> {
+    let post = create!(Post {
+        title: "Önbellek",
+        body: "<p>x</p>"
+    })
+    .await?;
+
+    app.get("/posts").await.assert_ok().assert_see("Önbellek");
+
+    // A raw update dispatches no model event, so the cached page still shows the old title.
+    laravel::db::table("posts")
+        .filter(laravel::db::col("id").eq(post.id))
+        .update(laravel::db::values! { "title": "Sessiz" })
+        .await?;
+    app.get("/posts").await.assert_see("Önbellek").assert_dont_see("Sessiz");
+
+    // An update through the model flushes the Post tag.
+    app.post(format!("/posts/{}", post.encoded_id().await?))
+        .form([("title", "Yeni başlık"), ("body", "<p>y</p>")])
+        .await
+        .assert_redirect();
+    app.get("/posts").await.assert_see("Yeni başlık");
+
+    Ok(())
+}
+
+#[laravel::test(app = support::seeded_app)]
+async fn edits_are_recorded_in_the_history_with_the_editor(app: Application) -> laravel::Result<()> {
+    let post = Post::query().order_by(Post::id.asc()).first().await?.unwrap();
+    let sqid = post.encoded_id().await?;
+    let baris = app::models::User::query()
+        .filter(app::models::User::email.eq("baris@example.com"))
+        .first()
+        .await?
+        .unwrap();
+
+    app.get(format!("/posts/{sqid}/edit"))
+        .await
+        .assert_ok()
+        .assert_see("Edit as");
+
+    app.post(format!("/posts/{sqid}"))
+        .form([
+            ("title", "Çalışma Şekli, ikinci baskı"),
+            ("body", "<p>Yeni gövde</p><script>x()</script>"),
+            ("editor", &baris.id.to_string()),
+        ])
+        .follow_redirects()
+        .await
+        .assert_ok()
+        .assert_see("Changes saved and recorded in the history.")
+        .assert_see("Barış Manço")
+        .assert_see("Çalışma Şekli, ikinci baskı")
+        .assert_dont_see_html("<script>x()</script>");
+
+    let revisions = laravel_revisionable::Revision::query().get().await?;
+    assert_eq!(revisions.len(), 2);
+    assert!(revisions.iter().all(|revision| revision.user_id == Some(baris.id)));
+
+    Ok(())
+}
