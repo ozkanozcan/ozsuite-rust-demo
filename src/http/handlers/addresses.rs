@@ -10,11 +10,15 @@ use serde::Serialize;
 pub struct StoreAddress {
     #[validate(required, min_length(2), max_length(3))]
     pub country: String,
+    #[validate(max_length(100))]
     pub state: Option<String>,
+    #[validate(max_length(100))]
     pub city: Option<String>,
+    #[validate(max_length(100))]
     pub province: Option<String>,
+    #[validate(max_length(100))]
     pub district: Option<String>,
-    #[validate(required, PostalCode::from_field("country"))]
+    #[validate(required, max_length(20), PostalCode::from_field("country"))]
     pub postal_code: String,
 }
 

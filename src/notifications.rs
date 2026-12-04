@@ -139,8 +139,12 @@ pub fn preview(channel: &str, recipient: &DemoRecipient, text: &str) -> serde_js
     }
 }
 
-/// Whether the credentials of a channel are set, so a real message can go out.
+/// Whether the credentials of a channel are set, so a real message can go out. Never on the public demo.
 pub fn is_configured(channel: &str) -> bool {
+    if crate::demo::is_public() {
+        return false;
+    }
+
     let config = laravel::config();
 
     match channel {

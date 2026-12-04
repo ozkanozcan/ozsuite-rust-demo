@@ -8,6 +8,7 @@ use laravel_turkiye_kargo::{
 use rust_decimal::Decimal;
 use serde::Serialize;
 
+use crate::demo;
 use crate::shipping::{DemoCarriers, next_step};
 
 pub const DEFAULT_NUMBER: &str = "1Z999AA10123456784";
@@ -44,8 +45,9 @@ pub struct NewShipment {
 #[laravel::input]
 #[validate(anyone)]
 pub struct NumberCheck {
-    #[validate(required, TrackingNumber::with_carrier_field("carrier"))]
+    #[validate(required, max_length(64), TrackingNumber::with_carrier_field("carrier"))]
     pub number: String,
+    #[validate(max_length(32))]
     pub carrier: Option<String>,
 }
 
@@ -128,6 +130,10 @@ pub async fn store(carriers: Inject<DemoCarriers>, Valid(input): Valid<NewShipme
     let created = next_created();
     carriers.report(carrier, &number, &[], created);
     track(&mut shipment).await?;
+
+    if demo::is_public() {
+        demo::prune_shipments().await?;
+    }
 
     Ok(Redirect::to("/shipping#shipments").with("status", format!("Shipment {number} created.")))
 }

@@ -58,7 +58,7 @@
                 {% elif payment.sent %}
                     <div class="alert alert-ok">Sent to {{ payment.provider }}.{% if payment.checkout_url %} Checkout: <a href="{{ payment.checkout_url }}" rel="noopener noreferrer">{{ payment.checkout_url }}</a>{% endif %}</div>
                 {% else %}
-                    <div class="alert alert-warn">Preview only: {{ payment.provider }} has no credentials, so nothing was sent.{% if payment.provider == "paytr" %} The form is signed with placeholder credentials to show the token.{% endif %}</div>
+                    <div class="alert alert-warn">{% if demo_public %}Preview only: sending is disabled on the public demo, so nothing was sent.{% else %}Preview only: {{ payment.provider }} has no credentials, so nothing was sent.{% endif %}{% if payment.provider == "paytr" %} The form is signed with placeholder credentials to show the token.{% endif %}</div>
                 {% endif %}
                 {% if payment.payload %}<pre>{{ payment.payload }}</pre>{% endif %}
             {% else %}

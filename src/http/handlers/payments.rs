@@ -93,8 +93,12 @@ fn page(payment: Option<Outcome>) -> View {
     view("payments", data! { providers, payment })
 }
 
-/// Whether the credentials of a provider are set, so a real request can go out.
+/// Whether the credentials of a provider are set, so a real request can go out. Never on the public demo.
 pub fn is_configured(provider: &str) -> bool {
+    if crate::demo::is_public() {
+        return false;
+    }
+
     let config = laravel::config();
 
     match provider {

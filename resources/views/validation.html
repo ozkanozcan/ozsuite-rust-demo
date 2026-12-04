@@ -48,10 +48,14 @@
                        class="{{ 'invalid' if error('vat_number') }}">
                 {% if error("vat_number") %}<p class="error-text">{{ error("vat_number") }}</p>{% endif %}
                 <label class="checkbox" style="margin-top:0.5rem">
-                    <input type="checkbox" name="vies" value="1"{% if old("vies") %} checked{% endif %}>
+                    <input type="checkbox" name="vies" value="1"{% if old("vies") %} checked{% endif %}{% if demo_public %} disabled{% endif %}>
                     Also check it online with VIES (sends the number to the European Commission)
                 </label>
-                <span class="hint">Unchecked, the check digit is verified offline and nothing leaves the server.</span>
+                {% if demo_public %}
+                    <span class="hint">The VIES check is disabled on the public demo: the check digit is verified offline and nothing leaves the server.</span>
+                {% else %}
+                    <span class="hint">Unchecked, the check digit is verified offline and nothing leaves the server.</span>
+                {% endif %}
             </div>
 
             <h2>National identifier</h2>
@@ -85,6 +89,9 @@
                 {{ captcha_widget() }}
                 {% if turnstile_test %}
                     <span class="hint">Cloudflare Turnstile with Cloudflare's documented test keys: the widget always passes.</span>
+                {% endif %}
+                {% if demo_public %}
+                    <span class="hint">On the public demo the token is not sent to Cloudflare's siteverify; the server only checks that the widget produced one.</span>
                 {% endif %}
                 {% if error("cf-turnstile-response") %}<p class="error-text">{{ error("cf-turnstile-response") }}</p>{% endif %}
                 {% if error("captcha") %}<p class="error-text">{{ error("captcha") }}</p>{% endif %}

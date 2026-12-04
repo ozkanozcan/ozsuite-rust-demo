@@ -8,23 +8,26 @@ use laravel_purifier::Purifier;
 use laravel_vat::{VatNumber, VatNumberRule};
 use serde::Serialize;
 
+use crate::demo;
+
 #[laravel::input]
 pub struct Playground {
-    #[validate(Iban::new())]
+    #[validate(max_length(64), Iban::new())]
     pub iban: Option<String>,
-    #[validate(Bic)]
+    #[validate(max_length(16), Bic)]
     pub bic: Option<String>,
-    #[validate(VatNumberRule::checksum())]
+    #[validate(max_length(32), VatNumberRule::checksum())]
     pub vat_number: Option<String>,
     #[serde(default)]
     pub vies: bool,
-    #[validate(required, NationalIdKind)]
+    #[validate(required, max_length(32), NationalIdKind)]
     pub id_kind: String,
-    #[validate(NationalIdOfKind)]
+    #[validate(max_length(32), NationalIdOfKind)]
     pub national_id: Option<String>,
+    #[validate(max_length(20000))]
     pub html: Option<String>,
+    /// Checked by laravel-captcha's `Captcha` rule, see [`ValidatesRequest::rules`].
     #[serde(rename = "cf-turnstile-response")]
-    #[validate(Captcha::new())]
     pub captcha: Option<String>,
 }
 
@@ -33,7 +36,7 @@ pub struct Playground {
 #[laravel::input]
 #[validate(anyone)]
 pub struct ImageCaptchaAnswer {
-    #[validate(required, CaptchaImage::new())]
+    #[validate(required, max_length(32), CaptchaImage::new())]
     pub image_captcha: String,
 }
 
@@ -42,7 +45,14 @@ impl ValidatesRequest for Playground {
         Ok(true)
     }
 
+    /// The Turnstile token goes to Cloudflare's siteverify, and a ticked "vies" box adds the online VIES check. The
+    /// public demo sends neither: it only requires the widget's token and skips VIES.
     async fn rules(&self, _request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        if demo::is_public() {
+            return Ok(rules.field(CAPTCHA_FIELD, [Rule::custom(demo::WidgetToken)]));
+        }
+
+        let rules = rules.field(CAPTCHA_FIELD, [Rule::custom(Captcha::new())]);
         if !self.vies {
             return Ok(rules);
         }
@@ -50,6 +60,9 @@ impl ValidatesRequest for Playground {
         Ok(rules.field("vat_number", [Rule::custom(VatNumberRule::online())]))
     }
 }
+
+/// The field of the Turnstile widget's token.
+pub const CAPTCHA_FIELD: &str = "cf-turnstile-response";
 
 /// Accepts the code of a national identifier kind, such as `tr_tckn`.
 pub struct NationalIdKind;
@@ -191,7 +204,7 @@ fn check(input: &Playground, purifier: &Purifier) -> laravel::Result<Results> {
         iban,
         bic,
         vat_number,
-        vies_checked: input.vies && input.vat_number.is_some(),
+        vies_checked: input.vies && !demo::is_public() && input.vat_number.is_some(),
         national_id,
         html_before: input.html.clone(),
         html_after: input.html.as_deref().map(|html| purifier.clean(html)),

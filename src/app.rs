@@ -15,7 +15,7 @@ use laravel_turkiye_kargo::KargoService;
 use crate::http::middleware::share_page_context;
 use crate::models::{Post, User};
 use crate::shipping::DemoCarriers;
-use crate::{breadcrumbs, catalog, routes};
+use crate::{breadcrumbs, catalog, demo, routes};
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
@@ -77,6 +77,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_config(|config, _| {
             use_demo_defaults(config);
+            demo::configure(config);
 
             config.section_mut::<PurifierConfig>().profiles.insert(
                 "blog".to_owned(),
@@ -97,16 +98,20 @@ pub fn configure() -> ApplicationBuilder {
         .with_events(|events, _| {
             laravel_revisionable::listen::<Post>(events);
         })
-        .with_views(|views, _| {
+        .with_views(|views, config| {
+            views.share("demo_public", config.section::<demo::DemoConfig>().public);
+            views.share("demo_banner", demo::BANNER);
             views.share("packages", catalog::PACKAGES);
             views.share("page_groups", catalog::page_groups());
         })
-        .with_middleware(|middleware, _| {
+        .with_middleware(|middleware, config| {
             middleware.append(laravel_cloudflare::integration::cloudflare_client_ip);
             middleware.web(|web| {
                 web.append(share_page_context);
             });
+            demo::middleware(middleware, config);
         })
+        .with_ticks(demo::ticks)
         .with_routing(|routing, _| {
             routing.web(routes::web::routes).api(routes::api::routes).health("/up");
         })

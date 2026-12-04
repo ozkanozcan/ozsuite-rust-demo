@@ -51,8 +51,12 @@ pub async fn store(Valid(input): Valid<MailInput>) -> laravel::Result<View> {
     Ok(page(None, Some(outcome)))
 }
 
-/// Whether the credentials of a mailer are set, so a real email can go out.
+/// Whether the credentials of a mailer are set, so a real email can go out. Never on the public demo.
 pub fn is_configured(mailer: &str) -> bool {
+    if crate::demo::is_public() {
+        return false;
+    }
+
     let config = laravel::config();
 
     match mailer {

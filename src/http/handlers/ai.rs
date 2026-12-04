@@ -150,7 +150,12 @@ fn page(openai: Option<Outcome>, geocoded: Option<Outcome>) -> View {
     )
 }
 
+/// Whether `OPENAI_API_KEY` is set. Never on the public demo.
 fn openai_configured() -> bool {
+    if crate::demo::is_public() {
+        return false;
+    }
+
     laravel::config()
         .section::<OpenAIConfig>()
         .api_key
@@ -158,11 +163,13 @@ fn openai_configured() -> bool {
         .is_some_and(|key| !key.trim().is_empty())
 }
 
-/// The providers of `GEOCODER_PROVIDERS`, in order. GeoPlugin locates IP addresses only and is never asked here.
+/// The providers of `GEOCODER_PROVIDERS`, in order. GeoPlugin locates IP addresses only and is never asked here. On
+/// the public demo no provider counts as configured, so nothing is sent.
 fn providers() -> Vec<ProviderState> {
     let config = laravel::config();
     let geocoder = config.section::<GeocoderConfig>();
-    let set = |value: &Option<String>| value.as_deref().is_some_and(|value| !value.trim().is_empty());
+    let public = crate::demo::is_public();
+    let set = |value: &Option<String>| !public && value.as_deref().is_some_and(|value| !value.trim().is_empty());
 
     geocoder
         .provider_names()

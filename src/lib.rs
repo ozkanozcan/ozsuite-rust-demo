@@ -3,6 +3,7 @@ mod breadcrumbs;
 pub mod catalog;
 pub mod config;
 mod console;
+pub mod demo;
 pub mod http;
 pub mod models;
 pub mod notifications;

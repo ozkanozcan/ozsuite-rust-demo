@@ -30,6 +30,10 @@
             </div>
         </header>
 
+        {% if demo_public %}
+            <div class="demo-banner" role="note"><div class="container">{{ demo_banner }}</div></div>
+        {% endif %}
+
         <main class="container">
             {% if page_breadcrumbs %}{{ page_breadcrumbs }}{% else %}{{ breadcrumbs() }}{% endif %}
 

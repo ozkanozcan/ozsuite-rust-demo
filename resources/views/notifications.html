@@ -49,7 +49,11 @@
                     {% elif notification.sent %}
                         <div class="alert alert-ok">Sent through {{ notification.target }}.</div>
                     {% else %}
-                        <div class="alert alert-warn">Preview only: {{ notification.target }} has no credentials, so nothing was sent. The payload was written to the log.</div>
+                        {% if demo_public %}
+                            <div class="alert alert-warn">Preview only: sending is disabled on the public demo, so nothing was sent.</div>
+                        {% else %}
+                            <div class="alert alert-warn">Preview only: {{ notification.target }} has no credentials, so nothing was sent. The payload was written to the log.</div>
+                        {% endif %}
                     {% endif %}
                     <h3>Payload</h3>
                     <pre>{{ notification.payload }}</pre>
@@ -93,7 +97,11 @@
                     {% elif mail.sent %}
                         <div class="alert alert-ok">Sent through {{ mail.target }}.</div>
                     {% else %}
-                        <div class="alert alert-warn">Log only: {{ mail.target }} has no credentials, so the email went to the <code>log</code> mailer.</div>
+                        {% if demo_public %}
+                            <div class="alert alert-warn">Log only: sending is disabled on the public demo, so the email went to the <code>log</code> mailer.</div>
+                        {% else %}
+                            <div class="alert alert-warn">Log only: {{ mail.target }} has no credentials, so the email went to the <code>log</code> mailer.</div>
+                        {% endif %}
                     {% endif %}
                     <h3>Rendered email</h3>
                     <pre>{{ mail.payload }}</pre>

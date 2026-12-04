@@ -219,6 +219,8 @@ button:hover, .button:hover { filter: brightness(1.05); text-decoration: none; }
 .alert-warn { background: var(--warn-soft); color: var(--warn); }
 .alert-error { background: var(--error-soft); color: var(--error); }
 
+.demo-banner { background: var(--warn-soft); color: var(--warn); font-size: 0.9rem; padding: 0.5rem 0; text-align: center; }
+
 table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
 th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }

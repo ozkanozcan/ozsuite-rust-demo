@@ -15,6 +15,7 @@ use laravel_revisionable::{Revisionable, with_user};
 use laravel_sqids::{Encoded, EncodedModel};
 use serde::Serialize;
 
+use crate::demo;
 use crate::models::{Post, User};
 
 /// The salt of the hashids.org example, so the ids match PHP's `new Hashids('this is my salt')`.
@@ -127,7 +128,15 @@ pub async fn store(purifier: Inject<Purifier>, Valid(input): Valid<NewPost>) -> 
     })
     .await?;
 
-    Ok(Redirect::to(link(&post).await?.url).with("status", "Post published."))
+    let mut status = "Post published.".to_owned();
+    if demo::is_public() && demo::prune_posts().await? > 0 {
+        status.push_str(&format!(
+            " The public demo keeps the newest {} visitor posts, so the oldest was removed.",
+            demo::MAX_VISITOR_POSTS
+        ));
+    }
+
+    Ok(Redirect::to(link(&post).await?.url).with("status", status))
 }
 
 pub async fn show(breadcrumbs: Inject<Breadcrumbs>, Bound(post): Bound<Encoded<Post>>) -> laravel::Result<View> {
@@ -174,6 +183,10 @@ pub async fn update(
         .await
     })
     .await?;
+
+    if demo::is_public() {
+        demo::prune_posts().await?;
+    }
 
     Ok(Redirect::to(link(&post).await?.url).with("status", "Changes saved and recorded in the history."))
 }
