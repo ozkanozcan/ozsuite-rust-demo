@@ -1,15 +1,32 @@
 # OzSuite demo
 
 A small showcase application for **OzSuite**, a family of open-source packages for
-[Laravel Rust](https://laravel.com/rust) by Özkan Özcan. It registers all 26 packages in one real
+[Laravel Rust](https://laravel.com/rust) by Özkan Özcan. It registers all 46 packages in one real
 application, proves they work together, and shows how to use each of them: validation rules, view
 functions and filters, route model binding, model hooks, notification channels, mail transports,
 console commands and database tables.
 
+The Laravel Go counterpart of this application is
+[ozkanozcan/ozsuite-go-demo](https://github.com/ozkanozcan/ozsuite-go-demo).
+
 OzSuite packages are community packages, not official Laravel packages. The full list lives at
 [ozkanozcan/laravel-rust-packages](https://github.com/ozkanozcan/laravel-rust-packages).
 
-> Laravel Rust (`laravel-rust` 0.1.4) and the OzSuite packages are in beta. APIs may change before 1.0.
+> Laravel Rust (`laravel-rust` 0.1.6) and the OzSuite packages are in beta. APIs may change before 1.0.
+
+## Screenshots
+
+| Home | Access (bouncer, laratrust, google2fa) |
+| --- | --- |
+| ![Home page with the package catalog](docs/screenshots/home.png) | ![Roles and abilities tables](docs/screenshots/access.png) |
+
+| Insights (trend) | Blog (filters, sorting, cache, revisions) |
+| --- | --- |
+| ![Posts per month as an SVG chart](docs/screenshots/insights.png) | ![Blog list with filters and sortable columns](docs/screenshots/blog.png) |
+
+| GraphQL (lighthouse) | Shipping (turkiye-kargo) |
+| --- | --- |
+| ![GraphQL example queries](docs/screenshots/graphql.png) | ![Carrier list and tracking links](docs/screenshots/shipping.png) |
 
 ## Running it
 
@@ -35,12 +52,20 @@ Then open <http://127.0.0.1:8000>.
 | --- | --- | --- |
 | Home: every package with a one-line description, its crates.io page and its demo | `/` | all |
 | Address form: country, state and city dropdowns, il and ilçe for Türkiye, postal code rules | `/address` | laravel-world, laravel-turkiye, laravel-postcodes |
-| Validation playground: IBAN and BIC, VAT number (offline, VIES on request), national ids with masking, captcha, HTML before and after sanitizing | `/validation` | laravel-iban, laravel-vat, laravel-national-ids, laravel-captcha, laravel-purifier |
+| Validation playground: IBAN and BIC, VAT number (offline, VIES on request), national ids with masking, captcha (Turnstile and the image captcha), HTML before and after sanitizing | `/validation` | laravel-iban, laravel-vat, laravel-national-ids, laravel-captcha, laravel-purifier |
 | QR codes (SVG, PNG download) and barcodes (eight symbologies) | `/codes` | laravel-qrcode, laravel-barcode |
 | Public holidays per country and year, business-day calculator, Türkiye by default | `/calendar` | laravel-holidays |
-| Blog: Turkish slugs, Sqids ids in URLs, a PHP compatible Hashids example, breadcrumbs with JSON-LD, sanitized bodies | `/posts` | laravel-slug, laravel-sqids, laravel-hashids, laravel-breadcrumbs, laravel-purifier |
+| Blog: Turkish slugs, Sqids ids in URLs, a PHP compatible Hashids example, breadcrumbs with JSON-LD, sanitized bodies, filters from the query string, sortable columns, a cached list and an edit form with revision history | `/posts` | laravel-slug, laravel-sqids, laravel-hashids, laravel-breadcrumbs, laravel-purifier, laravel-model-filter, laravel-column-sortable, laravel-query-cache, laravel-revisionable |
 | Where am I: GeoIP lookup of the visitor and of any address | `/where-am-i` | laravel-geoip |
 | Notifications and mail: a demo message through each channel, a demo email through the chosen mailer | `/notifications` | laravel-telegram, laravel-whatsapp, laravel-twilio, laravel-netgsm, laravel-iletimerkezi, laravel-mutlucell, laravel-mailgun, laravel-postmark, laravel-sendgrid |
+| Insights: posts per month and per day as server-side SVG bar charts | `/insights` | laravel-trend |
+| Access: roles and abilities, roles, permissions and teams as allowed and denied tables over seeded users, two-factor setup with a QR code and a code check | `/access` | laravel-bouncer, laravel-laratrust, laravel-google2fa, laravel-qrcode |
+| Visitor: browser, platform and device of the current or a pasted User-Agent, the real client IP behind Cloudflare, initials avatars as SVG and PNG | `/visitor` | laravel-browser-detect, laravel-cloudflare, laravel-initials-avatar |
+| GraphQL: a read-only schema over the posts with runnable example queries | `/graphql`, `/graphql-demo` | laravel-lighthouse |
+| Payments: the request each provider would receive for a demo order | `/payments` | laravel-paytr, laravel-mollie, laravel-paypal-rest |
+| Shipping: Turkish carriers, tracking number detection, tracking links and demo shipments | `/shipping` | laravel-turkiye-kargo |
+| AI and geocoding: the request that would be sent for a prompt or an address | `/ai` | laravel-openai, laravel-geocoder |
+| Developer tools: migrations and seeders generated from the demo's own database | `/developer` | laravel-migration-generator, laravel-seed-generator |
 | Redirect rules and the log of missing URLs | `/admin/redirects` | laravel-404to301 |
 
 Every page also uses laravel-breadcrumbs: the layout calls the `breadcrumbs()` and `breadcrumbs_json_ld()`
@@ -50,7 +75,9 @@ from a seeded laravel-404to301 rule) and any unknown URL (it shows up on `/admin
 ## Nothing is sent by default
 
 The notifications page builds the real message of each channel and shows its JSON payload, but it
-sends only through channels whose credentials are set. Email goes through the framework's `log`
+sends only through channels whose credentials are set. The payments and AI pages work the same way:
+they show the request and call the provider only when its credentials are set (use test or sandbox
+credentials). Email goes through the framework's `log`
 mailer unless the chosen transport has credentials. To send for real, fill in the matching variables
 in `.env` (never commit `.env`; only `.env.example` is in the repository):
 
@@ -65,6 +92,11 @@ in `.env` (never commit `.env`; only `.env.example` is in the repository):
 | laravel-mailgun | `MAILGUN_DOMAIN`, `MAILGUN_SECRET` |
 | laravel-postmark | `POSTMARK_API_KEY` |
 | laravel-sendgrid | `SENDGRID_API_KEY` |
+| laravel-paytr | `PAYTR_MERCHANT_ID`, `PAYTR_MERCHANT_KEY`, `PAYTR_MERCHANT_SALT` |
+| laravel-mollie | `MOLLIE_KEY` |
+| laravel-paypal-rest | `PAYPAL_SANDBOX_CLIENT_ID`, `PAYPAL_SANDBOX_CLIENT_SECRET` |
+| laravel-openai | `OPENAI_API_KEY` (and `OPENAI_ORGANIZATION`) |
+| laravel-geocoder | `GOOGLE_MAPS_API_KEY`, or `GEOCODER_PROVIDERS=nominatim` with `NOMINATIM_USER_AGENT` |
 
 The VAT field is checked offline (format and check digit). Only when the "check it online" box is
 ticked does the rule call the European Commission's VIES service.
@@ -107,7 +139,7 @@ No test touches the network: the Turnstile siteverify is answered by the framewo
 
 ## Project layout
 
-- `src/app.rs`: the providers of all 26 packages, demo defaults, a purifier profile, middleware and routes.
+- `src/app.rs`: the providers of all 46 packages, demo defaults, a purifier profile, middleware and routes.
 - `src/breadcrumbs.rs`: the breadcrumb definitions, bound to the handlers.
 - `src/catalog.rs`: the package list of the home page.
 - `src/http/handlers/`: one module per resource.
