@@ -182,7 +182,7 @@ fn home_json_ld(base: &str, description: &str) -> String {
             },
             {
                 "@type": "SoftwareSourceCode",
-                "name": "OzSuite demo",
+                "name": "OzSuite Rust demo",
                 "description": description,
                 "codeRepository": REPOSITORY,
                 "programmingLanguage": "Rust",
