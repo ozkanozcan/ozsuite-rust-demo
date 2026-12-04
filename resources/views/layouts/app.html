@@ -98,5 +98,6 @@
             </div>
         </footer>
         {% block scripts %}{% endblock %}
+        {% if demo_analytics_token %}<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": {{ demo_analytics_token|tojson }}}'></script>{% endif %}
     </body>
 </html>

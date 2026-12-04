@@ -39,6 +39,10 @@ pub struct DemoConfig {
     /// Show the "Hire me" link in the navigation and the offer box above the footer.
     #[env("DEMO_CTA", default = false)]
     pub cta: bool,
+    /// Cloudflare Web Analytics token. When set, the layout loads the cookieless beacon and the Content-Security-Policy
+    /// allows it.
+    #[env("DEMO_ANALYTICS_TOKEN", default = "")]
+    pub analytics_token: String,
 }
 
 /// The banner every page shows in public mode.
@@ -80,6 +84,24 @@ pub const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; script-src 'self'
      style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; \
      frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; \
      frame-ancestors 'none'";
+
+/// The Content-Security-Policy to send: [`CONTENT_SECURITY_POLICY`], plus the Cloudflare Web Analytics hosts when an
+/// analytics token is set.
+pub fn content_security_policy(analytics_token: &str) -> String {
+    if analytics_token.is_empty() {
+        return CONTENT_SECURITY_POLICY.to_owned();
+    }
+
+    CONTENT_SECURITY_POLICY
+        .replace(
+            "script-src 'self' https://challenges.cloudflare.com;",
+            "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com;",
+        )
+        .replace(
+            "connect-src 'self';",
+            "connect-src 'self' https://cloudflareinsights.com;",
+        )
+}
 
 /// Whether the application runs as the public demo.
 pub fn is_public() -> bool {
@@ -213,13 +235,15 @@ pub async fn headers(request: Request, next: Next) -> Response {
         None => response,
     };
 
+    let policy = content_security_policy(&config.section::<DemoConfig>().analytics_token);
+
     response.with_headers([
         ("x-content-type-options", "nosniff"),
         ("x-frame-options", "DENY"),
         ("referrer-policy", "strict-origin-when-cross-origin"),
         ("permissions-policy", "camera=(), microphone=(), geolocation=()"),
         ("strict-transport-security", "max-age=31536000"),
-        ("content-security-policy", CONTENT_SECURITY_POLICY),
+        ("content-security-policy", &policy),
     ])
 }
 

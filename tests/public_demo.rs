@@ -587,3 +587,35 @@ fn the_allowed_hosts_are_app_urls_and_demo_hosts() {
         ["127.0.0.1", "*.127.0.0.1"]
     );
 }
+
+/// The public demo with a Cloudflare Web Analytics token.
+fn analytics_app() -> Application {
+    app::testing::configure()
+        .with_envs([("DEMO_PUBLIC", "true"), ("DEMO_ANALYTICS_TOKEN", "abc123token")])
+        .create()
+}
+
+#[laravel::test(app = analytics_app)]
+async fn analytics_loads_when_the_token_is_set(app: Application) {
+    let response = app.get("/").await;
+    response.assert_ok().assert_see_html(
+            "<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{\"token\": \"abc123token\"}'></script>",
+        );
+
+    let policy = response.header("content-security-policy").unwrap_or_default();
+    assert!(
+        policy.contains("script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com;")
+    );
+    assert!(policy.contains("connect-src 'self' https://cloudflareinsights.com;"));
+}
+
+#[laravel::test(app = public_app)]
+async fn analytics_is_absent_without_a_token(app: Application) {
+    let response = app.get("/").await;
+    response.assert_ok();
+
+    assert!(!response.text().contains("cloudflareinsights"));
+    let policy = response.header("content-security-policy").unwrap_or_default();
+    assert!(!policy.contains("cloudflareinsights"));
+    assert_eq!(policy, demo::CONTENT_SECURITY_POLICY);
+}

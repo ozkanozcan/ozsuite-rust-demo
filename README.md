@@ -145,6 +145,8 @@ run is unchanged). Public mode (`src/demo.rs`) changes this:
   `turkiye:seed` whenever an instance starts, and a tick rebuilds it in the running server every 6 hours
   (`DEMO_RESET_MINUTES`).
 - Every page shows a banner saying so.
+- Cloudflare Web Analytics (cookieless) loads when `DEMO_ANALYTICS_TOKEN` is set; the Content-Security-Policy
+  then also allows its two hosts.
 
 It runs on [Laravel Cloud](https://laravel.com/cloud/docs/deploy-guides/laravel-rust), which builds it from this
 repository: a Flex 512 MiB instance with scale to zero, one replica and no database, cache or queue resource. The
@@ -162,6 +164,7 @@ environment's settings:
   ```ini
   DEMO_PUBLIC=true
   DEMO_HOSTS=rustdemo.ozkanozcan.com,*.laravel.cloud
+  DEMO_ANALYTICS_TOKEN=<token>
   SESSION_DRIVER=database
   CACHE_STORE=database
   QUEUE_CONNECTION=sync

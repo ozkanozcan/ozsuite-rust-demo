@@ -101,6 +101,10 @@ pub fn configure() -> ApplicationBuilder {
         .with_views(|views, config| {
             views.share("demo_public", config.section::<demo::DemoConfig>().public);
             views.share("demo_cta", config.section::<demo::DemoConfig>().cta);
+            views.share(
+                "demo_analytics_token",
+                config.section::<demo::DemoConfig>().analytics_token.clone(),
+            );
             views.share("demo_banner", demo::BANNER);
             views.share("asset_version", demo::asset_version());
             views.share("packages", catalog::PACKAGES);
