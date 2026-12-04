@@ -131,20 +131,39 @@ run is unchanged). Public mode (`src/demo.rs`) changes this:
 - Visitor posts are capped at 50 (the oldest is dropped), the post history at 500 revisions, demo shipments at
   20 and recorded missing URLs at 500. Redirects that leave the site are refused.
 - Every response carries `X-Robots-Tag: noindex, nofollow`, a Content-Security-Policy and other security headers;
-  `/robots.txt` disallows everything. The proxy's `X-Forwarded-*` headers are trusted.
-- The SQLite database lives on the machine's ephemeral disk: the container runs `migrate:fresh --seed` and
-  `turkiye:seed` on every start, and a tick rebuilds it in the running server every 6 hours
+  `/robots.txt` disallows everything. Rate limits use the client address the framework takes from Laravel
+  Cloud's proxy (`X-Forwarded-For`, trusted only on Cloud).
+- The SQLite database lives on the instance's ephemeral disk: `demo:start` runs `migrate:fresh --seed` and
+  `turkiye:seed` whenever an instance starts, and a tick rebuilds it in the running server every 6 hours
   (`DEMO_RESET_MINUTES`).
 - Every page shows a banner saying so.
 
-It is deployed to Fly.io with the `Dockerfile` (a release build on `rust:1.99.1-slim-trixie`, run as a non-root
-user on `debian:trixie-slim`) and `fly.toml` (app `ozsuite-rust-demo`, region `fra`, machines that stop when idle).
-`APP_KEY` is a Fly secret:
+It runs on [Laravel Cloud](https://laravel.com/cloud/docs/deploy-guides/laravel-rust), which builds it from this
+repository: a Flex 512 MiB instance with scale to zero, one replica and no database, cache or queue resource. The
+environment's settings:
 
-```shell
-fly secrets set APP_KEY="base64:$(openssl rand -base64 32)"
-fly deploy
-```
+- Build commands: `cargo build --release` only (remove the pre-filled `npm` lines, the demo has no `package.json`).
+- Deploy commands: none.
+- Start command: `ozsuite-demo demo:start`. It builds a fresh SQLite database in `storage/app`, then serves on
+  `PORT`; waking from scale to zero runs it again.
+- Health checks: startup and readiness on `/up`, liveness on the default check. `/up` answers before any
+  middleware, so neither the host check, the rate limits nor the database affect it.
+- Environment variables, besides the ones Cloud sets (`APP_KEY`, `APP_ENV`, `APP_DEBUG`, `APP_URL`, `PORT`,
+  `LOG_CHANNEL`, `LARAVEL_CLOUD`):
+
+  ```ini
+  DEMO_PUBLIC=true
+  DEMO_HOSTS=rustdemo.ozkanozcan.com,*.laravel.cloud
+  SESSION_DRIVER=database
+  CACHE_STORE=database
+  QUEUE_CONNECTION=sync
+  MAIL_MAILER=log
+  SESSION_SECURE_COOKIE=true
+  ```
+
+- Custom domain: `rustdemo.ozkanozcan.com`, added in the environment's network settings. In production the
+  application answers only `APP_URL`'s host and the hosts in `DEMO_HOSTS`, so both the custom domain and the
+  `*.laravel.cloud` domain work.
 
 ## Packages from crates.io
 
