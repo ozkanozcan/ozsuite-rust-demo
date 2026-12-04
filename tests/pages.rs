@@ -56,6 +56,16 @@ async fn the_home_page_lists_every_package(app: Application) {
 }
 
 #[laravel::test]
+async fn the_home_page_has_a_support_call_to_action(app: Application) {
+    app.get("/")
+        .await
+        .assert_ok()
+        .assert_see("Need this in your project?")
+        .assert_see_html("href=\"https://ozkanozcan.com/#contact\"")
+        .assert_see("Get in touch");
+}
+
+#[laravel::test]
 async fn pages_carry_breadcrumbs_and_json_ld(app: Application) {
     app.get("/codes")
         .await

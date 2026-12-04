@@ -44,12 +44,25 @@
             {% block content %}{% endblock %}
         </main>
 
+        <section class="cta" aria-labelledby="cta-title">
+            <div class="container cta-inner">
+                <div class="cta-text">
+                    <h2 id="cta-title">Need this in your project?</h2>
+                    <p>I build and maintain these packages. If you need support, a custom port of a Laravel package, or help moving a project to Laravel Rust, I am available for consulting and collaboration.</p>
+                </div>
+                <div class="cta-actions">
+                    <a class="button" href="https://ozkanozcan.com/#contact" rel="noopener">Get in touch</a>
+                    <a href="https://github.com/ozkanozcan/laravel-rust-packages" rel="noopener">All packages on GitHub</a>
+                </div>
+            </div>
+        </section>
+
         <footer class="site-footer">
             <div class="container">
                 <p>OzSuite packages are community packages, not official Laravel packages.</p>
                 <p>
                     Built with <a href="https://laravel.com/rust">Laravel Rust</a> and
-                    <a href="https://github.com/ozkanozcan/laravel-rust-packages">{{ packages|length }} OzSuite packages</a> by Özkan Özcan. MIT licensed.
+                    <a href="https://github.com/ozkanozcan/laravel-rust-packages">{{ packages|length }} OzSuite packages</a> by Özkan Özcan. MIT licensed. <a href="https://ozkanozcan.com/#contact" rel="noopener">Contact</a>
                 </p>
             </div>
         </footer>

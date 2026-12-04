@@ -6,6 +6,8 @@ application, proves they work together, and shows how to use each of them: valid
 functions and filters, route model binding, model hooks, notification channels, mail transports,
 console commands and database tables.
 
+Live demo: [https://rustdemo.ozkanozcan.com](https://rustdemo.ozkanozcan.com)
+
 The Laravel Go counterpart of this application is
 [ozkanozcan/ozsuite-go-demo](https://github.com/ozkanozcan/ozsuite-go-demo).
 
@@ -199,6 +201,11 @@ No test touches the network: the Turnstile siteverify is answered by the framewo
 
 The application started from the official Laravel Rust application skeleton, with the Inertia and
 React frontend removed.
+
+## Support and collaboration
+
+I build and maintain these packages. If you need support, a custom port of a Laravel package, or help moving a
+project to Laravel Rust, I am available for consulting and collaboration: [get in touch](https://ozkanozcan.com/#contact).
 
 ## License
 
