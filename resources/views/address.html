@@ -93,5 +93,5 @@ rules.field("district", [Rule::custom(DistrictOfProvince::new("province"))])
 {% endblock %}
 
 {% block scripts %}
-    <script src="/js/address.js" defer></script>
+    <script src="/js/address.js?v={{ asset_version }}" defer></script>
 {% endblock %}

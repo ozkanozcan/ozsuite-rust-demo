@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}OzSuite demo{% endblock %} · OzSuite for Laravel Rust</title>
         <meta name="description" content="A showcase application for the OzSuite community packages for Laravel Rust.">
-        <link rel="stylesheet" href="/css/app.css">
+        <link rel="stylesheet" href="/css/app.css?v={{ asset_version }}">
         {% if page_breadcrumbs_json_ld %}{{ page_breadcrumbs_json_ld }}{% else %}{{ breadcrumbs_json_ld() }}{% endif %}
         {% block head %}{% endblock %}
     </head>
@@ -26,7 +26,7 @@
                             </div>
                         </div>
                     {% endfor %}
-                    <a class="nav-contact" href="https://ozkanozcan.com/#contact" rel="noopener">Contact</a>
+                    <a class="nav-contact" href="https://ozkanozcan.com/?utm_source=rustdemo&amp;utm_medium=demo&amp;utm_campaign=cta#contact" rel="noopener">Hire me</a>
                 </nav>
             </div>
         </header>
@@ -48,14 +48,21 @@
         <section class="cta" aria-labelledby="cta-title">
             <div class="container">
                 <div class="cta-box">
+                    <img class="cta-photo" src="/img/ozkan-ozcan.webp?v={{ asset_version }}" width="112" height="112" alt="Özkan Özcan" loading="lazy" decoding="async">
                     <div class="cta-text">
                         <p class="cta-badge">Available for new projects</p>
-                        <h2 id="cta-title">Need this in your project?</h2>
-                        <p>I build and maintain these packages. If you need support, a custom port of a Laravel package, or help moving a project to Laravel Rust, I am available for consulting and collaboration.</p>
+                        <h2 id="cta-title">Hire the developer behind these packages</h2>
+                        <p>I am Özkan Özcan. I ported, tested and published every package in this demo, and I can do the same for your code:</p>
+                        <ul class="cta-offers">
+                            <li>Port your Laravel package or application to Laravel Rust</li>
+                            <li>Move one slow service first and keep the rest in PHP</li>
+                            <li>Priority support and custom features for any OzSuite package</li>
+                        </ul>
                     </div>
                     <div class="cta-actions">
-                        <a class="button" href="https://ozkanozcan.com/#contact" rel="noopener">Get in touch</a>
-                        <a class="button secondary" href="https://github.com/ozkanozcan/laravel-rust-packages" rel="noopener">All packages on GitHub</a>
+                        <a class="button" href="https://ozkanozcan.com/?utm_source=rustdemo&amp;utm_medium=demo&amp;utm_campaign=cta#contact" rel="noopener">Start a project</a>
+                        <a class="button secondary" href="https://ozkanozcan.com/?utm_source=rustdemo&amp;utm_medium=demo&amp;utm_campaign=cta#work" rel="noopener">See my work</a>
+                        <p class="cta-note">I reply within one working day.</p>
                     </div>
                 </div>
             </div>

@@ -371,3 +371,22 @@ pub fn is_local_target(target: &str) -> bool {
         && !target.contains("://")
         && !target.chars().any(char::is_control)
 }
+
+/// The files the layout and the pages link from `public/`.
+const ASSETS: [&str; 3] = ["public/css/app.css", "public/js/address.js", "public/js/graphql.js"];
+
+/// A short version of the public assets, added to their URLs as `?v=`.
+///
+/// The assets are served with a one year, immutable cache, so a browser keeps
+/// a stylesheet until its URL changes. The version is a hash of the files'
+/// content, read once at startup: it changes exactly when an asset changes.
+pub fn asset_version() -> String {
+    use std::hash::{Hash, Hasher};
+
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    for path in ASSETS {
+        std::fs::read(path).unwrap_or_default().hash(&mut hasher);
+    }
+
+    format!("{:08x}", hasher.finish() as u32)
+}

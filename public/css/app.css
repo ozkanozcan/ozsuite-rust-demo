@@ -90,8 +90,9 @@ pre {
 .nav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; font-size: 0.95rem; }
 .nav a { color: var(--muted); }
 .nav a.active, .nav a:hover { color: var(--text); text-decoration: none; }
-.nav .nav-contact { color: var(--accent); font-weight: 600; padding: 0.35rem 0.6rem; }
-.nav .nav-contact:hover { color: var(--text); }
+.nav { align-items: center; }
+.nav .nav-contact { display: inline-block; color: #fff; background: var(--accent); font-weight: 600; font-size: inherit; line-height: inherit; padding: 0.3rem 0.8rem; border-radius: 6px; }
+.nav .nav-contact:hover { color: #fff; filter: brightness(1.1); }
 
 /* One menu per group, opened on hover or keyboard focus, no JavaScript. */
 .nav-group { position: relative; }
@@ -277,18 +278,28 @@ i[class*="-desc"]::before { content: "\2193"; color: var(--accent); }
 
 .cta { padding: 2.5rem 0 1.5rem; }
 .cta-box { background: linear-gradient(135deg, #c0392b 0%, #8e2419 100%); color: #fff; border-radius: 14px; box-shadow: 0 14px 34px rgba(142, 36, 25, 0.35); padding: 2.25rem 2.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 2.5rem; }
-.cta-text { flex: 1 1 340px; max-width: 44rem; }
+.cta-photo { flex: 0 0 auto; width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); }
+.cta-text { flex: 1 1 380px; max-width: 46rem; }
 .cta-box .cta-badge { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 0.3rem 0.8rem; margin: 0 0 0.9rem; }
 .cta-box .cta-badge::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #7dffa8; box-shadow: 0 0 0 4px rgba(125, 255, 168, 0.25); }
 .cta-box h2 { margin: 0 0 0.6rem; font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.15; color: #fff; }
-.cta-box .cta-text > p:last-child { margin: 0; color: rgba(255, 255, 255, 0.92); font-size: 1.05rem; }
-.cta-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-.cta-actions .button { background: #fff; color: #8e2419; border: 1px solid #fff; font-weight: 700; font-size: 1.05rem; padding: 0.8rem 1.5rem; }
+.cta-box .cta-text > p { margin: 0 0 0.75rem; color: rgba(255, 255, 255, 0.92); font-size: 1.05rem; }
+.cta-offers { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; font-size: 1.02rem; }
+.cta-offers li { position: relative; padding-left: 1.6rem; color: #fff; }
+.cta-offers li::before { content: "\2713"; position: absolute; left: 0; font-weight: 700; color: #7dffa8; }
+.cta-actions { display: flex; flex-direction: column; gap: 0.6rem; align-items: stretch; min-width: 14rem; }
+.cta-actions .button { background: #fff; color: #8e2419; border: 1px solid #fff; font-weight: 700; font-size: 1.1rem; padding: 0.85rem 1.6rem; text-align: center; }
 .cta-actions .button:hover { background: #ffe9e5; text-decoration: none; }
-.cta-actions .button.secondary { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.6); font-weight: 600; }
+.cta-actions .button.secondary { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.6); font-weight: 600; font-size: 1rem; }
 .cta-actions .button.secondary:hover { background: rgba(255, 255, 255, 0.12); }
+.cta-note { margin: 0; font-size: 0.85rem; color: rgba(255, 255, 255, 0.8); text-align: center; }
+.hire-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px; padding: 0.9rem 1.25rem; margin: 0 0 2rem; }
+.hire-photo { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.hire-strip p { margin: 0; color: var(--text); flex: 1 1 260px; }
+.hire-strip .button { white-space: nowrap; }
 @media (max-width: 600px) {
     .cta-box { padding: 1.5rem 1.25rem; }
+    .cta-photo { width: 84px; height: 84px; }
     .cta-actions { width: 100%; }
-    .cta-actions .button { width: 100%; text-align: center; }
+    .hire-strip .button { width: 100%; text-align: center; }
 }

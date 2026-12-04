@@ -60,9 +60,9 @@ async fn the_home_page_has_a_support_call_to_action(app: Application) {
     app.get("/")
         .await
         .assert_ok()
-        .assert_see("Need this in your project?")
-        .assert_see_html("href=\"https://ozkanozcan.com/#contact\"")
-        .assert_see("Get in touch");
+        .assert_see("Hire the developer behind these packages")
+        .assert_see_html("utm_campaign=cta#contact\" rel=\"noopener\">Start a project</a>")
+        .assert_see("Work with me");
 }
 
 #[laravel::test]
