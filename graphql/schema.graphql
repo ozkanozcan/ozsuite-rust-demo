@@ -1,0 +1,46 @@
+# The GraphQL schema of the demo, served at /graphql by laravel-lighthouse. Read only: the endpoint has no session
+# and no CSRF protection, so it offers no mutations.
+
+"A datetime string with format `Y-m-d H:i:s`, e.g. `2026-12-04 13:43:32`."
+scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+type Query {
+    "Blog posts, newest first, filtered by a title with SQL LIKE wildcards."
+    posts(
+        title: String @where(operator: "like")
+        orderBy: _ @orderBy(columns: ["id", "title", "created_at"])
+    ): [Post!]! @paginate(defaultCount: 5, maxCount: 50) @orderBy(column: "created_at", direction: DESC)
+
+    "One post by its database id."
+    post(id: ID! @eq): Post @find
+
+    "Posts whose title contains the text."
+    searchPosts(title: String! @like(template: "%{}%"), first: Int @limit): [Post!]!
+        @all
+        @orderBy(column: "id")
+
+    "The demo users."
+    users: [User!]! @all @orderBy(column: "id")
+
+    "How many posts there are."
+    postCount: Int! @count(model: "Post")
+}
+
+"A blog post."
+type Post {
+    id: ID!
+    title: String!
+    slug: String!
+    body: String!
+    author: User @belongsTo(relation: "user")
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+"A demo user, the author of posts."
+type User {
+    id: ID!
+    name: String!
+    posts(first: Int @limit): [Post!]! @hasMany
+    postsCount: Int! @count(relation: "posts")
+}

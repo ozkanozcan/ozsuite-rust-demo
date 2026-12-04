@@ -1,7 +1,7 @@
 use laravel::prelude::*;
 use laravel::validation::{Field, Rule, RuleError, Rules, ValidatesRequest, ValidationError, ValidationRule};
 use laravel::view::View;
-use laravel_captcha::Captcha;
+use laravel_captcha::{Captcha, CaptchaImage};
 use laravel_iban::{Bic, BicCode, Iban, IbanNumber};
 use laravel_national_ids::Kind;
 use laravel_purifier::Purifier;
@@ -26,6 +26,15 @@ pub struct Playground {
     #[serde(rename = "cf-turnstile-response")]
     #[validate(Captcha::new())]
     pub captcha: Option<String>,
+}
+
+/// The answer to the image captcha of laravel-captcha 0.3 (the `mews/captcha` counterpart). The answer is kept in
+/// the visitor's session as a salted digest and can be tried once.
+#[laravel::input]
+#[validate(anyone)]
+pub struct ImageCaptchaAnswer {
+    #[validate(required, CaptchaImage::new())]
+    pub image_captcha: String,
 }
 
 impl ValidatesRequest for Playground {
@@ -135,6 +144,11 @@ pub async fn store(purifier: Inject<Purifier>, request: Request) -> laravel::Res
         data! { kinds => kinds(), turnstile_test => is_turnstile_test_key(), results },
     )
     .into_response())
+}
+
+/// Checks the image captcha. A wrong answer comes back as a field error and burns the image.
+pub async fn image_captcha(Valid(_answer): Valid<ImageCaptchaAnswer>) -> Redirect {
+    Redirect::to("/validation#image-captcha").with("status", "The image captcha was solved.")
 }
 
 fn check(input: &Playground, purifier: &Purifier) -> laravel::Result<Results> {

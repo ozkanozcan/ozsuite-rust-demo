@@ -7,7 +7,9 @@
     <p class="lead">
         Posts get their slug from laravel-slug's model hooks (Turkish transliteration), their public URL from
         laravel-sqids' route binding, and their body from laravel-purifier. The old URL <a href="/old-post">/old-post</a>
-        is answered by a laravel-404to301 rule seeded in the database.
+        is answered by a laravel-404to301 rule seeded in the database. The list below is filtered by laravel-model-filter,
+        sorted by laravel-column-sortable (click a column title) and cached by laravel-query-cache; editing a post records
+        a laravel-revisionable history and flushes the cache.
     </p>
     <div class="uses">
         <span class="tag">laravel-slug</span>
@@ -16,28 +18,78 @@
         <span class="tag">laravel-breadcrumbs</span>
         <span class="tag">laravel-purifier</span>
         <span class="tag">laravel-404to301</span>
+        <span class="tag">laravel-model-filter</span>
+        <span class="tag">laravel-column-sortable</span>
+        <span class="tag">laravel-query-cache</span>
+        <span class="tag">laravel-revisionable</span>
     </div>
 
     <p><a class="button" href="/posts/create">Write a post</a></p>
 
+    <form class="card" method="GET" action="/posts">
+        <h2>Filter</h2>
+        <div class="row">
+            <div class="field">
+                <label for="title">Title contains</label>
+                <input type="text" id="title" name="title" value="{{ filters.title or '' }}" placeholder="kargo">
+            </div>
+            <div class="field">
+                <label for="author_id">Author</label>
+                <select id="author_id" name="author_id">
+                    <option value="">Anyone</option>
+                    {% for author in authors %}
+                        <option value="{{ author[0] }}"{% if filters.author_id == author[0]|string %} selected{% endif %}>{{ author[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="created_after">Written on or after</label>
+                <input type="date" id="created_after" name="created_after" value="{{ filters.created_after or '' }}">
+            </div>
+        </div>
+        <button type="submit">Filter</button>
+        <a class="button secondary" href="/posts">Reset</a>
+        <span class="hint">The query string becomes the filter input: <code>?title=kargo&amp;author_id=2</code> calls the filter methods <code>title</code> and <code>author</code>.</span>
+    </form>
+
     <div class="card">
+        <p class="hint">{{ page.total }} posts, page {{ page.current_page }} of {{ page.last_page }}.</p>
         {% if posts %}
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Title</th><th>Slug</th><th>URL</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th>{{ sortablelink("title") }}</th>
+                            <th>{{ sortablelink("author.name", "Author") }}</th>
+                            <th>{{ sortablelink("created_at", "Written") }}</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         {% for post in posts %}
                             <tr>
-                                <td><a href="{{ post.url }}">{{ post.title }}</a></td>
-                                <td><code>{{ post.slug }}</code></td>
+                                <td><a href="{{ post.url }}">{{ post.title }}</a><br><code>{{ post.slug }}</code></td>
+                                <td>{{ post.author or "-" }}</td>
+                                <td>{{ post.created }}</td>
                                 <td><code>{{ post.url }}</code></td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
+            {% if page.last_page > 1 %}
+                <nav class="pagination" aria-label="Pages">
+                    {% for link in page.links %}
+                        {% if link.url %}
+                            <a href="{{ link.url }}"{% if link.active %} aria-current="page" class="active"{% endif %}>{{ link.label|safe }}</a>
+                        {% else %}
+                            <span>{{ link.label|safe }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </nav>
+            {% endif %}
         {% else %}
-            <p>No posts yet. Run <code>cargo run -- db:seed</code> or <a href="/posts/create">write one</a>.</p>
+            <p>No posts match. Run <code>cargo run -- db:seed</code>, <a href="/posts">reset the filters</a> or <a href="/posts/create">write one</a>.</p>
         {% endif %}
     </div>
 {% endblock %}

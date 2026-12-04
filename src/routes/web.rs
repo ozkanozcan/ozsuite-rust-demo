@@ -2,8 +2,8 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    addresses, barcodes, calendar, codes, districts, home, locations, mails, notifications, post_slugs, posts,
-    provinces, qr_codes, redirects, validations,
+    access, addresses, ai, barcodes, calendar, codes, developer, districts, graphql_demo, home, insights, locations,
+    mails, notifications, payments, post_slugs, posts, provinces, qr_codes, redirects, shipping, validations, visitors,
 };
 
 pub fn routes(route: &mut Router) {
@@ -17,6 +17,7 @@ pub fn routes(route: &mut Router) {
 
     route.get("/validation", validations::create);
     route.post("/validation", validations::store);
+    route.post("/validation/image-captcha", validations::image_captcha);
 
     route.get("/codes", codes::show);
     route.get("/codes/qr.svg", qr_codes::show);
@@ -30,13 +31,35 @@ pub fn routes(route: &mut Router) {
     route.get("/posts/create", posts::create);
     route.post("/posts", posts::store);
     route.get("/posts/{post}", posts::show);
+    route.get("/posts/{post}/edit", posts::edit);
+    route.post("/posts/{post}", posts::update);
     route.get("/blog/{slug}", post_slugs::show);
+    route.get("/insights", insights::show);
 
+    route.get("/access", access::show);
+    route.post("/access/two-factor", access::enable_two_factor);
+    route.post("/access/two-factor/verify", access::verify_two_factor);
+
+    route.get("/visitor", visitors::show);
+    route.get("/visitor/avatar.svg", visitors::avatar_svg);
+    route.get("/visitor/avatar.png", visitors::avatar_png);
     route.get("/where-am-i", locations::show);
+
+    route.get("/payments", payments::create);
+    route.post("/payments", payments::store);
+    route.get("/shipping", shipping::show);
+    route.post("/shipping", shipping::store);
+    route.post("/shipping/check", shipping::check);
+    route.post("/shipping/{shipment}/advance", shipping::advance);
 
     route.get("/notifications", notifications::create);
     route.post("/notifications", notifications::store);
     route.post("/mail", mails::store);
+    route.get("/ai", ai::create);
+    route.post("/ai/prompt", ai::prompt);
+    route.post("/ai/geocode", ai::geocode);
+    route.get("/graphql-demo", graphql_demo::show);
+    route.get("/developer", developer::show);
 
     route.get("/admin/redirects", redirects::index);
 

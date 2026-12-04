@@ -87,9 +87,38 @@ pre {
 .brand { font-weight: 700; font-size: 1.15rem; color: var(--text); }
 .brand span { color: var(--accent); }
 
-.nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.95rem; }
+.nav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; font-size: 0.95rem; }
 .nav a { color: var(--muted); }
 .nav a.active, .nav a:hover { color: var(--text); text-decoration: none; }
+
+/* One menu per group, opened on hover or keyboard focus, no JavaScript. */
+.nav-group { position: relative; }
+.nav-group-title {
+    background: transparent;
+    color: var(--muted);
+    font-weight: 500;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+}
+.nav-group-title::after { content: " \25BE"; font-size: 0.75em; }
+.nav-group.active .nav-group-title { color: var(--text); font-weight: 600; }
+.nav-group:hover .nav-group-title, .nav-group:focus-within .nav-group-title { background: var(--code-bg); color: var(--text); }
+.nav-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 11rem;
+    padding: 0.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    z-index: 20;
+}
+.nav-group:hover .nav-menu, .nav-group:focus-within .nav-menu { display: block; }
+.nav-menu a { display: block; padding: 0.35rem 0.6rem; border-radius: 6px; white-space: nowrap; }
+.nav-menu a:hover, .nav-menu a.active { background: var(--code-bg); }
 
 main { padding: 1.5rem 0 3rem; }
 
@@ -208,6 +237,26 @@ dl.facts dd { margin: 0; word-break: break-word; }
 
 .rendered { border: 1px dashed var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; }
 
+/* Column sort icons of laravel-column-sortable (Font Awesome class names, drawn without the font). */
+th a { color: inherit; }
+i.fa { font-style: normal; color: var(--muted); }
+i.fa-sort::before { content: "\2195"; }
+i[class*="-asc"]::before { content: "\2191"; color: var(--accent); }
+i[class*="-desc"]::before { content: "\2193"; color: var(--accent); }
+
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .bar { fill: var(--accent); }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .value { fill: var(--text); font-size: 11px; }
+
+.matrix td, .matrix th { text-align: center; }
+.matrix td:first-child, .matrix th:first-child { text-align: left; }
+.allowed { color: var(--ok); font-weight: 600; }
+.denied { color: var(--muted); }
+
+.avatars { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.avatars figure { margin: 0; text-align: center; font-size: 0.8rem; color: var(--muted); }
+
 .site-footer { border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem; color: var(--muted); font-size: 0.88rem; }
 .site-footer p { margin: 0.25rem 0; }
 
@@ -215,3 +264,8 @@ dl.facts dd { margin: 0; word-break: break-word; }
     h1 { font-size: 1.5rem; }
     .card { padding: 1rem; }
 }
+
+.pagination { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 1rem; }
+.pagination a, .pagination span { padding: 0.25rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
+.pagination span { color: var(--muted); }
+.pagination a.active { background: var(--accent); color: #fff; border-color: var(--accent); }

@@ -14,8 +14,17 @@
             <div class="container">
                 <a class="brand" href="/">Oz<span>Suite</span> demo</a>
                 <nav class="nav" aria-label="Demo pages">
-                    {% for page in pages %}
-                        <a href="{{ page.path }}"{% if current_path[:page.path|length] == page.path %} class="active" aria-current="page"{% endif %}>{{ page.title }}</a>
+                    {% for group in page_groups %}
+                        {% set ns = namespace(active=false) %}
+                        {% for page in group.pages %}{% if current_path[:page.path|length] == page.path %}{% set ns.active = true %}{% endif %}{% endfor %}
+                        <div class="nav-group{% if ns.active %} active{% endif %}">
+                            <button type="button" class="nav-group-title" aria-haspopup="true">{{ group.title }}</button>
+                            <div class="nav-menu">
+                                {% for page in group.pages %}
+                                    <a href="{{ page.path }}"{% if current_path[:page.path|length] == page.path %} class="active" aria-current="page"{% endif %}>{{ page.title }}</a>
+                                {% endfor %}
+                            </div>
+                        </div>
                     {% endfor %}
                 </nav>
             </div>
@@ -36,7 +45,7 @@
                 <p>OzSuite packages are community packages, not official Laravel packages.</p>
                 <p>
                     Built with <a href="https://laravel.com/rust">Laravel Rust</a> and
-                    <a href="https://github.com/ozkanozcan/laravel-rust-packages">26 OzSuite packages</a> by Özkan Özcan. MIT licensed.
+                    <a href="https://github.com/ozkanozcan/laravel-rust-packages">{{ packages|length }} OzSuite packages</a> by Özkan Özcan. MIT licensed.
                 </p>
             </div>
         </footer>

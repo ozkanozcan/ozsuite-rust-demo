@@ -1,0 +1,97 @@
+{% extends "layouts.app" %}
+
+{% block title %}Payments{% endblock %}
+
+{% block content %}
+    <h1>Payments</h1>
+    <p class="lead">
+        Three payment providers, all registered at once. The page builds the real request of the chosen provider for a demo
+        order and shows it. Nothing is sent unless that provider's credentials are set in <code>.env</code> (see
+        <code>.env.example</code>); then the answer's checkout link is shown instead of being followed.
+    </p>
+    <div class="uses">
+        <span class="tag">laravel-paytr</span>
+        <span class="tag">laravel-mollie</span>
+        <span class="tag">laravel-paypal-rest</span>
+    </div>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>Demo order</h2>
+            <form method="POST" action="/payments">
+                {{ csrf_field() }}
+                <div class="field">
+                    <label for="provider">Provider</label>
+                    <select id="provider" name="provider">
+                        {% for provider in providers %}
+                            <option value="{{ provider[0] }}"{% if old("provider", "paytr") == provider[0] %} selected{% endif %}>{{ provider[0] }} {{ "(live)" if provider[1] else "(preview only)" }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="field">
+                        <label for="amount">Amount</label>
+                        <input type="text" id="amount" name="amount" value="{{ old('amount', '84.50') }}" class="{{ 'invalid' if error('amount') }}" inputmode="decimal">
+                        {% if error("amount") %}<p class="error-text">{{ error("amount") }}</p>{% endif %}
+                        <span class="hint">TRY for PayTR, EUR for Mollie and PayPal. Never a float: kuruş and decimal strings.</span>
+                    </div>
+                    <div class="field">
+                        <label for="email">Customer email</label>
+                        <input type="email" id="email" name="email" value="{{ old('email', 'buyer@example.com') }}" class="{{ 'invalid' if error('email') }}">
+                        {% if error("email") %}<p class="error-text">{{ error("email") }}</p>{% endif %}
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" name="description" value="{{ old('description', 'OzSuite demo order') }}" class="{{ 'invalid' if error('description') }}">
+                    {% if error("description") %}<p class="error-text">{{ error("description") }}</p>{% endif %}
+                </div>
+                <button type="submit">Build the request</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Request</h2>
+            {% if payment %}
+                {% if payment.error %}
+                    <div class="alert alert-error">{{ payment.provider }}: {{ payment.error }}</div>
+                {% elif payment.sent %}
+                    <div class="alert alert-ok">Sent to {{ payment.provider }}.{% if payment.checkout_url %} Checkout: <a href="{{ payment.checkout_url }}" rel="noopener noreferrer">{{ payment.checkout_url }}</a>{% endif %}</div>
+                {% else %}
+                    <div class="alert alert-warn">Preview only: {{ payment.provider }} has no credentials, so nothing was sent.{% if payment.provider == "paytr" %} The form is signed with placeholder credentials to show the token.{% endif %}</div>
+                {% endif %}
+                {% if payment.payload %}<pre>{{ payment.payload }}</pre>{% endif %}
+            {% else %}
+                <p class="hint">Submit the form to see the request.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="card">
+        <h2>Status</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Package</th><th>Mode</th><th>Request</th><th>Enable real requests with</th></tr></thead>
+                <tbody>
+                    {% set details = {
+                        "paytr": ["laravel-paytr", "get-token form (iFrame API), signed with HMAC-SHA256", "PAYTR_MERCHANT_ID, PAYTR_MERCHANT_KEY, PAYTR_MERCHANT_SALT"],
+                        "mollie": ["laravel-mollie", "POST /v2/payments", "MOLLIE_KEY (a test_ key)"],
+                        "paypal": ["laravel-paypal-rest", "POST /v2/checkout/orders", "PAYPAL_SANDBOX_CLIENT_ID, PAYPAL_SANDBOX_CLIENT_SECRET"]
+                    } %}
+                    {% for provider in providers %}
+                        <tr>
+                            <td>{{ details[provider[0]][0] }}</td>
+                            <td>{% if provider[1] %}<span class="status ok">live</span>{% else %}<span class="status off">preview</span>{% endif %}</td>
+                            <td>{{ details[provider[0]][1] }}</td>
+                            <td><code>{{ details[provider[0]][2] }}</code></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="hint">
+            Webhooks and callbacks (<code>handle_callback</code>, <code>MollieWebhook::handler</code>,
+            <code>PayPalWebhook::handler</code>) need a public URL, so the demo does not mount them.
+        </p>
+    </div>
+{% endblock %}

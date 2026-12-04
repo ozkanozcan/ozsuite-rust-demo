@@ -16,40 +16,65 @@ pub struct Page {
     pub path: &'static str,
 }
 
-pub const PAGES: &[Page] = &[
-    Page {
-        title: "Address",
-        path: "/address",
+/// A menu of the navigation.
+#[derive(Debug, Clone, Copy, Serialize)]
+pub struct PageGroup {
+    pub title: &'static str,
+    pub pages: &'static [Page],
+}
+
+const fn page(title: &'static str, path: &'static str) -> Page {
+    Page { title, path }
+}
+
+/// The navigation, one menu per group.
+pub const PAGE_GROUPS: &[PageGroup] = &[
+    PageGroup {
+        title: "Forms",
+        pages: &[page("Address", "/address"), page("Validation", "/validation")],
     },
-    Page {
-        title: "Validation",
-        path: "/validation",
+    PageGroup {
+        title: "Content",
+        pages: &[
+            page("Blog", "/posts"),
+            page("Insights", "/insights"),
+            page("Codes", "/codes"),
+            page("Calendar", "/calendar"),
+            page("Redirects", "/admin/redirects"),
+        ],
     },
-    Page {
-        title: "Codes",
-        path: "/codes",
+    PageGroup {
+        title: "People",
+        pages: &[
+            page("Access", "/access"),
+            page("Visitor", "/visitor"),
+            page("Where am I", "/where-am-i"),
+        ],
     },
-    Page {
-        title: "Calendar",
-        path: "/calendar",
+    PageGroup {
+        title: "Commerce",
+        pages: &[page("Payments", "/payments"), page("Shipping", "/shipping")],
     },
-    Page {
-        title: "Blog",
-        path: "/posts",
-    },
-    Page {
-        title: "Where am I",
-        path: "/where-am-i",
-    },
-    Page {
-        title: "Notifications",
-        path: "/notifications",
-    },
-    Page {
-        title: "Redirects",
-        path: "/admin/redirects",
+    PageGroup {
+        title: "Services",
+        pages: &[
+            page("Notifications", "/notifications"),
+            page("AI and maps", "/ai"),
+            page("GraphQL", "/graphql-demo"),
+            page("Developer", "/developer"),
+        ],
     },
 ];
+
+/// Every demo page, in the order of the navigation.
+pub fn pages() -> impl Iterator<Item = &'static Page> {
+    PAGE_GROUPS.iter().flat_map(|group| group.pages)
+}
+
+/// The navigation for the views.
+pub fn page_groups() -> &'static [PageGroup] {
+    PAGE_GROUPS
+}
 
 pub const PACKAGES: &[Package] = &[
     Package {
@@ -156,7 +181,7 @@ pub const PACKAGES: &[Package] = &[
     },
     Package {
         name: "laravel-captcha",
-        summary: "reCAPTCHA, Cloudflare Turnstile and hCaptcha validation.",
+        summary: "reCAPTCHA, Turnstile, hCaptcha and image captchas.",
         group: "Validation",
         page: "/validation",
     },
@@ -207,5 +232,125 @@ pub const PACKAGES: &[Package] = &[
         summary: "Public holidays and business days for 26 countries.",
         group: "Places and time",
         page: "/calendar",
+    },
+    Package {
+        name: "laravel-bouncer",
+        summary: "Roles and abilities with ownership, forbids and multi-tenancy.",
+        group: "Access control",
+        page: "/access",
+    },
+    Package {
+        name: "laravel-laratrust",
+        summary: "Roles, permissions and teams with wildcard checks and middleware.",
+        group: "Access control",
+        page: "/access",
+    },
+    Package {
+        name: "laravel-google2fa",
+        summary: "TOTP two-factor authentication with QR codes and middleware.",
+        group: "Access control",
+        page: "/access",
+    },
+    Package {
+        name: "laravel-browser-detect",
+        summary: "Browser, platform and device detection from the User-Agent.",
+        group: "Visitors",
+        page: "/visitor",
+    },
+    Package {
+        name: "laravel-cloudflare",
+        summary: "The real client IP behind Cloudflare and its address ranges.",
+        group: "Visitors",
+        page: "/visitor",
+    },
+    Package {
+        name: "laravel-initials-avatar",
+        summary: "Initials avatars as SVG and PNG, plus Gravatar URLs.",
+        group: "Visitors",
+        page: "/visitor",
+    },
+    Package {
+        name: "laravel-column-sortable",
+        summary: "Sortable table columns from the query string, relations too.",
+        group: "Data and queries",
+        page: "/posts",
+    },
+    Package {
+        name: "laravel-model-filter",
+        summary: "Model filters built from request input.",
+        group: "Data and queries",
+        page: "/posts",
+    },
+    Package {
+        name: "laravel-query-cache",
+        summary: "Cached query results with tags and automatic flushing.",
+        group: "Data and queries",
+        page: "/posts",
+    },
+    Package {
+        name: "laravel-revisionable",
+        summary: "A revision history of model changes.",
+        group: "Data and queries",
+        page: "/posts",
+    },
+    Package {
+        name: "laravel-trend",
+        summary: "Aggregates per minute, day, week, month or year.",
+        group: "Data and queries",
+        page: "/insights",
+    },
+    Package {
+        name: "laravel-lighthouse",
+        summary: "A GraphQL server from a schema with Lighthouse directives.",
+        group: "APIs and tools",
+        page: "/graphql-demo",
+    },
+    Package {
+        name: "laravel-openai",
+        summary: "OpenAI API client with typed requests and streaming.",
+        group: "APIs and tools",
+        page: "/ai",
+    },
+    Package {
+        name: "laravel-migration-generator",
+        summary: "Migrations generated from an existing database.",
+        group: "APIs and tools",
+        page: "/developer",
+    },
+    Package {
+        name: "laravel-seed-generator",
+        summary: "Seeders generated from the rows of a table.",
+        group: "APIs and tools",
+        page: "/developer",
+    },
+    Package {
+        name: "laravel-geocoder",
+        summary: "Geocoding and reverse geocoding over seven providers.",
+        group: "Places and time",
+        page: "/ai",
+    },
+    Package {
+        name: "laravel-paytr",
+        summary: "PayTR iFrame API payments, callbacks and refunds.",
+        group: "Commerce",
+        page: "/payments",
+    },
+    Package {
+        name: "laravel-mollie",
+        summary: "Mollie payments, webhooks and Mollie Connect.",
+        group: "Commerce",
+        page: "/payments",
+    },
+    Package {
+        name: "laravel-paypal-rest",
+        summary: "PayPal REST API orders, subscriptions and webhooks.",
+        group: "Commerce",
+        page: "/payments",
+    },
+    Package {
+        name: "laravel-turkiye-kargo",
+        summary: "Turkish cargo carriers, tracking links and shipment tracking.",
+        group: "Commerce",
+        page: "/shipping",
     },
 ];

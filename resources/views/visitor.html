@@ -1,0 +1,108 @@
+{% extends "layouts.app" %}
+
+{% block title %}Visitor{% endblock %}
+
+{% block content %}
+    <h1>Visitor</h1>
+    <p class="lead">
+        What the server can tell about a visitor: the browser, platform and device from the User-Agent
+        (laravel-browser-detect), the real client address behind Cloudflare (laravel-cloudflare), and an avatar from a name
+        (laravel-initials-avatar).
+    </p>
+    <div class="uses">
+        <span class="tag">laravel-browser-detect</span>
+        <span class="tag">laravel-cloudflare</span>
+        <span class="tag">laravel-initials-avatar</span>
+    </div>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>Your browser</h2>
+            {% set detected = current %}
+            {% include "partials.detection" %}
+            <p class="hint" style="margin-top:0.75rem">
+                In a template: {% if is_mobile() %}<code>is_mobile()</code> is true{% elif is_tablet() %}<code>is_tablet()</code> is true{% else %}<code>is_desktop()</code> is {{ is_desktop() }}{% endif %},
+                <code>browser("browserName")</code> is "{{ browser("browserName") }}".
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>Any User-Agent</h2>
+            <form method="GET" action="/visitor">
+                <div class="field">
+                    <label for="ua">User-Agent</label>
+                    <textarea id="ua" name="ua" class="mono" rows="3">{{ ua }}</textarea>
+                    <span class="hint">
+                        Try:
+                        {% for sample in samples %}<a href="/visitor?ua={{ sample[1]|urlencode }}">{{ sample[0] }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+                    </span>
+                </div>
+                <button type="submit">Detect</button>
+            </form>
+            {% if pasted %}
+                <div style="margin-top:1rem">
+                    {% set detected = pasted %}
+                    {% include "partials.detection" %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:1rem">
+        <section class="card">
+            <h2>Behind Cloudflare</h2>
+            <dl class="facts">
+                <dt>Connection from</dt><dd><code>{{ peer_ip }}</code></dd>
+                <dt>Real client</dt><dd><code>{{ real_ip }}</code></dd>
+                <dt>Through Cloudflare</dt><dd>{{ "yes" if behind_cloudflare else "no" }}</dd>
+                <dt>Known ranges</dt><dd>{{ range_count }} networks</dd>
+            </dl>
+            <p class="hint">
+                The <code>cloudflare_client_ip</code> middleware believes <code>CF-Connecting-IP</code> only when the connection
+                comes from a Cloudflare range, and removes the header otherwise, so it cannot be forged. The demo uses the
+                ranges bundled with the crate; <code>cargo run -- cloudflare:reload</code> would download the current lists.
+            </p>
+            <form method="GET" action="/visitor" style="margin-top:1rem">
+                <input type="hidden" name="name" value="{{ name }}">
+                <div class="field">
+                    <label for="ip">Is this address Cloudflare's?</label>
+                    <input type="text" id="ip" name="ip" value="{{ ip }}" placeholder="104.16.0.1">
+                    <span class="hint">Try <a href="/visitor?ip=104.16.0.1">104.16.0.1</a>, <a href="/visitor?ip=2606:4700::1">2606:4700::1</a> or <a href="/visitor?ip=8.8.8.8">8.8.8.8</a>.</span>
+                </div>
+                <button type="submit">Check</button>
+            </form>
+            {% if range_check %}
+                <div style="margin-top:1rem">
+                    {% if not range_check.valid %}
+                        <div class="alert alert-warn"><code>{{ range_check.ip }}</code> is not an IP address.</div>
+                    {% elif range_check.cloudflare %}
+                        <div class="alert alert-ok"><code>{{ range_check.ip }}</code> is in Cloudflare's ranges.</div>
+                    {% else %}
+                        <div class="alert alert-warn"><code>{{ range_check.ip }}</code> is not a Cloudflare address.</div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>Initials avatar</h2>
+            <form method="GET" action="/visitor">
+                <div class="field">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" value="{{ name }}" maxlength="100">
+                </div>
+                <button type="submit">Draw</button>
+            </form>
+            <div class="avatars" style="margin-top:1rem">
+                <figure>{{ avatar(name, size=64) }}<figcaption>inline SVG</figcaption></figure>
+                <figure>{{ avatar(name, size=64, shape="square", theme="pastel") }}<figcaption>square, pastel</figcaption></figure>
+                <figure><img src="/visitor/avatar.svg?name={{ name|urlencode }}&amp;size=64" width="64" height="64" alt="SVG avatar of {{ name }}"><figcaption>SVG route</figcaption></figure>
+                <figure><img src="/visitor/avatar.png?name={{ name|urlencode }}&amp;size=64" width="64" height="64" alt="PNG avatar of {{ name }}"><figcaption>PNG route</figcaption></figure>
+            </div>
+            <p class="hint" style="margin-top:0.75rem">
+                The colors and font come from the name, so a person always gets the same avatar. PNGs are drawn with the bundled
+                Open Sans font.
+            </p>
+        </section>
+    </div>
+{% endblock %}

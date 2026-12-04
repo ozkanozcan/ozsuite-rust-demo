@@ -1,0 +1,50 @@
+{% extends "layouts.app" %}
+
+{% block title %}GraphQL{% endblock %}
+
+{% block content %}
+    <h1>GraphQL</h1>
+    <p class="lead">
+        laravel-lighthouse serves <code>{{ endpoint }}</code> from the schema in <code>graphql/schema.graphql</code>, written with
+        Lighthouse directives such as <code>@paginate</code>, <code>@find</code>, <code>@belongsTo</code> and <code>@count</code>.
+        The <code>Post</code> and <code>User</code> models are registered with the provider, so their tables and keys come from
+        the Rust types. Pick an example or write a query; the page sends it with <code>fetch</code>.
+    </p>
+    <div class="uses"><span class="tag">laravel-lighthouse</span></div>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>Query</h2>
+            <div class="field">
+                <label for="example">Example</label>
+                <select id="example">
+                    {% for example in examples %}<option value="{{ loop.index0 }}">{{ example.title }}</option>{% endfor %}
+                </select>
+            </div>
+            <form id="graphql-form" method="POST" action="{{ endpoint }}" data-endpoint="{{ endpoint }}">
+                <div class="field">
+                    <label for="query">GraphQL</label>
+                    <textarea id="query" name="query" class="mono" rows="12">{{ examples[0].query }}</textarea>
+                </div>
+                <button type="submit">Run</button>
+            </form>
+            {% for example in examples %}<template data-example="{{ loop.index0 }}">{{ example.query }}</template>{% endfor %}
+        </section>
+
+        <section class="card">
+            <h2>Response</h2>
+            <pre id="graphql-result" aria-live="polite">Run a query to see the JSON response.</pre>
+            <p class="hint">From the command line:</p>
+<pre>curl -s {{ endpoint }} -H 'content-type: application/json' \
+  -d '{"query": "{ postCount }"}'</pre>
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>Commands</h2>
+<pre>cargo run -- lighthouse:print-schema     # the client schema with the generated types
+cargo run -- lighthouse:validate-schema</pre>
+    </section>
+{% endblock %}
+
+{% block scripts %}<script src="/js/graphql.js" defer></script>{% endblock %}

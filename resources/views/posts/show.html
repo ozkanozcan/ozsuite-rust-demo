@@ -1,11 +1,37 @@
 {% extends "layouts.app" %}
 
-{% block title %}{{ post.title }}{% endblock %}
+{% block title %}{{ post.title }}
+    <section class="card" style="margin-top:1rem">
+        <h2>History</h2>
+        <p class="hint">Recorded by laravel-revisionable from the model's <code>Updated</code> events.</p>
+        {% if history %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>When</th><th>Who</th><th>Field</th><th>Before</th><th>After</th></tr></thead>
+                    <tbody>
+                        {% for entry in history %}
+                            <tr>
+                                <td>{{ entry.at }}</td>
+                                <td>{{ entry.by }}</td>
+                                <td>{{ entry.field }}</td>
+                                <td><code>{{ entry.old }}</code></td>
+                                <td><code>{{ entry.new }}</code></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No changes yet. <a href="/posts/{{ sqid }}/edit">Edit the post</a> to start its history.</p>
+        {% endif %}
+    </section>
+{% endblock %}
 
 {% block content %}
     <article class="card">
         <h1>{{ post.title }}</h1>
         <div class="rendered">{{ post.body|purify("blog") }}</div>
+        <p style="margin-top:1rem"><a class="button secondary" href="/posts/{{ sqid }}/edit">Edit</a></p>
     </article>
 
     <div class="grid grid-2" style="margin-top:1rem">
@@ -37,4 +63,29 @@ breadcrumbs.generate("post", &amp;Params::new().with("title", &amp;post.title))?
 {% raw %}{{ post.body|purify("blog") }}{% endraw %}</pre>
         </section>
     </div>
+
+    <section class="card" style="margin-top:1rem">
+        <h2>History</h2>
+        <p class="hint">Recorded by laravel-revisionable from the model's <code>Updated</code> events.</p>
+        {% if history %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>When</th><th>Who</th><th>Field</th><th>Before</th><th>After</th></tr></thead>
+                    <tbody>
+                        {% for entry in history %}
+                            <tr>
+                                <td>{{ entry.at }}</td>
+                                <td>{{ entry.by }}</td>
+                                <td>{{ entry.field }}</td>
+                                <td><code>{{ entry.old }}</code></td>
+                                <td><code>{{ entry.new }}</code></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No changes yet. <a href="/posts/{{ sqid }}/edit">Edit the post</a> to start its history.</p>
+        {% endif %}
+    </section>
 {% endblock %}

@@ -1,0 +1,35 @@
+{% extends "layouts.app" %}
+
+{% block title %}Edit {{ post.title }}{% endblock %}
+
+{% block content %}
+    <h1>Edit post</h1>
+    <p class="lead">
+        laravel-revisionable stores every changed column with its old and new value. The demo has no login, so pick the
+        demo user the change is recorded for; the handler runs the update inside <code>with_user(..)</code>.
+    </p>
+
+    <form class="card" method="POST" action="/posts/{{ sqid }}">
+        {{ csrf_field() }}
+        <div class="field">
+            <label for="editor">Edit as</label>
+            <select id="editor" name="editor">
+                {% for user in users %}
+                    <option value="{{ user.id }}"{% if old("editor", post.user_id|string) == user.id|string %} selected{% endif %}>{{ user.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" value="{{ old('title', post.title) }}" class="{{ 'invalid' if error('title') }}" maxlength="200">
+            {% if error("title") %}<p class="error-text">{{ error("title") }}</p>{% endif %}
+        </div>
+        <div class="field">
+            <label for="body">Body (HTML)</label>
+            <textarea id="body" name="body" class="mono {{ 'invalid' if error('body') }}">{{ old('body', post.body) }}</textarea>
+            {% if error("body") %}<p class="error-text">{{ error("body") }}</p>{% endif %}
+        </div>
+        <button type="submit">Save</button>
+        <a class="button secondary" href="/posts/{{ sqid }}">Cancel</a>
+    </form>
+{% endblock %}

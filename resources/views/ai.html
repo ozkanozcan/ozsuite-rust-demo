@@ -1,0 +1,85 @@
+{% extends "layouts.app" %}
+
+{% block title %}AI and maps{% endblock %}
+
+{% block content %}
+    <h1>AI and maps</h1>
+    <p class="lead">
+        laravel-openai and laravel-geocoder call paid or rate limited services, so the page builds the request and shows it.
+        A request goes out only when the matching credentials are set in <code>.env</code> (see <code>.env.example</code>).
+    </p>
+    <div class="uses">
+        <span class="tag">laravel-openai</span>
+        <span class="tag">laravel-geocoder</span>
+    </div>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>Ask OpenAI</h2>
+            <form method="POST" action="/ai/prompt">
+                {{ csrf_field() }}
+                <div class="field">
+                    <label for="prompt">Prompt</label>
+                    <textarea id="prompt" name="prompt" class="{{ 'invalid' if error('prompt') }}">{{ old('prompt', 'Explain what a Laravel service provider does.') }}</textarea>
+                    {% if error("prompt") %}<p class="error-text">{{ error("prompt") }}</p>{% endif %}
+                    <span class="hint">Model <code>{{ model }}</code> through the Responses API. {{ "OPENAI_API_KEY is set: the request is sent." if openai_configured else "OPENAI_API_KEY is empty: preview only." }}</span>
+                </div>
+                <button type="submit">{{ "Send" if openai_configured else "Build the request" }}</button>
+            </form>
+            {% if openai %}
+                <div style="margin-top:1rem">
+                    {% if openai.error %}
+                        <div class="alert alert-error">{{ openai.error }}</div>
+                    {% elif openai.sent %}
+                        <div class="alert alert-ok">Answer</div>
+                        <div class="rendered">{{ openai.answer }}</div>
+                    {% else %}
+                        <div class="alert alert-warn">Preview only: nothing was sent.</div>
+                    {% endif %}
+                    <h3 style="margin-top:1rem">POST /v1/responses</h3>
+                    <pre>{{ openai.request }}</pre>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>Geocode an address</h2>
+            <form method="POST" action="/ai/geocode">
+                {{ csrf_field() }}
+                <div class="field">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" name="address" value="{{ old('address', 'Anıtkabir, Ankara') }}" class="{{ 'invalid' if error('address') }}">
+                    {% if error("address") %}<p class="error-text">{{ error("address") }}</p>{% endif %}
+                </div>
+                <button type="submit">Geocode</button>
+            </form>
+            {% if geocoded %}
+                <div style="margin-top:1rem">
+                    {% if geocoded.error %}
+                        <div class="alert alert-error">{{ geocoded.error }}</div>
+                    {% elif geocoded.sent %}
+                        <div class="alert alert-ok">Results</div>
+                        <pre>{{ geocoded.answer or "No result." }}</pre>
+                    {% else %}
+                        <div class="alert alert-warn">Preview only: no provider has credentials, so nothing was sent.</div>
+                    {% endif %}
+                    <h3 style="margin-top:1rem">Query</h3>
+                    <pre>{{ geocoded.request }}</pre>
+                </div>
+            {% endif %}
+            <h3 style="margin-top:1rem">Providers (<code>GEOCODER_PROVIDERS</code>)</h3>
+            <table>
+                <thead><tr><th>Provider</th><th>Mode</th><th>Needs</th></tr></thead>
+                <tbody>
+                    {% for provider in providers %}
+                        <tr>
+                            <td><code>{{ provider.name }}</code></td>
+                            <td>{% if provider.configured %}<span class="status ok">live</span>{% else %}<span class="status off">preview</span>{% endif %}</td>
+                            <td><code>{{ provider.needs }}</code></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </div>
+{% endblock %}

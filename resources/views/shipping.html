@@ -1,0 +1,137 @@
+{% extends "layouts.app" %}
+
+{% block title %}Shipping{% endblock %}
+
+{% block content %}
+    <h1>Shipping</h1>
+    <p class="lead">
+        laravel-turkiye-kargo knows ten Turkish carriers, their public tracking pages and the shapes of their tracking numbers.
+        It ships no carrier API driver yet, so the demo shipments below are served by the crate's fake driver, through the
+        same <code>KargoService</code> that <code>kargo:track</code> uses.
+    </p>
+    <div class="uses"><span class="tag">laravel-turkiye-kargo</span></div>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>Which carrier is this?</h2>
+            <form method="GET" action="/shipping">
+                <div class="field">
+                    <label for="number">Tracking number</label>
+                    <input type="text" id="number" name="number" value="{{ number }}">
+                    <span class="hint">Try <a href="/shipping?number=123456789012">123456789012</a> or <a href="/shipping?number=1Z999AA10123456784">1Z999AA10123456784</a>.</span>
+                </div>
+                <button type="submit">Detect</button>
+            </form>
+            <h3 style="margin-top:1rem">Candidates for <code>{{ number }}</code></h3>
+            {% if candidates %}
+                <table>
+                    <thead><tr><th>Carrier</th><th>Confidence</th><th>Tracking page</th></tr></thead>
+                    <tbody>
+                        {% for candidate in candidates %}
+                            <tr>
+                                <td>{{ candidate.name }}</td>
+                                <td>{{ candidate.confidence }}%</td>
+                                <td>{% if candidate.link %}<a href="{{ candidate.link }}" rel="noopener noreferrer">open</a>{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No carrier uses numbers like this one.</p>
+            {% endif %}
+            <p class="hint">Formats are mostly undocumented, so detection is a conservative guess and never says more than 90%.</p>
+        </section>
+
+        <section class="card">
+            <h2>Validate a number</h2>
+            <form method="POST" action="/shipping/check">
+                {{ csrf_field() }}
+                <div class="row">
+                    <div class="field">
+                        <label for="check_number">Tracking number</label>
+                        <input type="text" id="check_number" name="number" value="{{ old('number', '') }}" class="{{ 'invalid' if error('number') }}">
+                        {% if error("number") %}<p class="error-text">{{ error("number") }}</p>{% endif %}
+                    </div>
+                    <div class="field">
+                        <label for="check_carrier">Carrier</label>
+                        <select id="check_carrier" name="carrier">
+                            <option value="">Any</option>
+                            {% for carrier in carriers %}<option value="{{ carrier.code }}"{% if old("carrier") == carrier.code %} selected{% endif %}>{{ carrier.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button type="submit">Validate</button>
+            </form>
+            {% if checked %}<div class="alert alert-ok" style="margin-top:1rem"><code>{{ number }}</code> passes the <code>TrackingNumber</code> rule.</div>{% endif %}
+<pre>#[validate(required, TrackingNumber::with_carrier_field("carrier"))]
+pub number: String,</pre>
+        </section>
+    </div>
+
+    <section class="card" style="margin-top:1rem">
+        <h2>Carriers and tracking links for <code>{{ number }}</code></h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Carrier</th><th>Code</th><th>Tracking link</th><th>Website</th></tr></thead>
+                <tbody>
+                    {% for carrier in carriers %}
+                        <tr>
+                            <td>{{ carrier.name }}</td>
+                            <td><code>{{ carrier.code }}</code></td>
+                            <td>
+                                {% if carrier.link %}
+                                    <a href="{{ carrier.link }}" rel="noopener noreferrer">{{ "with the number" if carrier.prefill else "tracking page" }}</a>
+                                {% else %}-{% endif %}
+                            </td>
+                            <td><a href="{{ carrier.website }}" rel="noopener noreferrer">{{ carrier.website }}</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" id="shipments">
+        <h2>Demo shipments</h2>
+        <form method="POST" action="/shipping" class="row" style="align-items:end">
+            {{ csrf_field() }}
+            <div class="field">
+                <label for="carrier">Carrier</label>
+                <select id="carrier" name="carrier">
+                    {% for carrier in carriers %}<option value="{{ carrier.code }}">{{ carrier.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="recipient">Recipient</label>
+                <input type="text" id="recipient" name="recipient" value="{{ old('recipient', 'Ayşe Yılmaz') }}" class="{{ 'invalid' if error('recipient') }}">
+                {% if error("recipient") %}<p class="error-text">{{ error("recipient") }}</p>{% endif %}
+            </div>
+            <div class="field"><button type="submit">Create a shipment</button></div>
+        </form>
+
+        {% for shipment in shipments %}
+            <div class="card">
+                <h3>{{ shipment.carrier }} <code>{{ shipment.tracking_number }}</code></h3>
+                <p>
+                    {{ shipment.recipient }}, {{ shipment.reference }}.
+                    Status: <strong>{{ shipment.status }}</strong> ({{ shipment.status_tr }}).
+                    {% if shipment.link %}<a href="{{ shipment.link }}" rel="noopener noreferrer">Carrier page</a>{% endif %}
+                </p>
+                <table>
+                    <thead><tr><th>When</th><th>Status</th><th>Carrier's text</th><th>Where</th></tr></thead>
+                    <tbody>
+                        {% for event in shipment.events %}<tr><td>{{ event.at }}</td><td>{{ event.status }}</td><td>{{ event.raw }}</td><td>{{ event.location }}</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+                {% if not shipment.is_final %}
+                    <form method="POST" action="/shipping/{{ shipment.id }}/advance" style="margin-top:0.75rem">
+                        {{ csrf_field() }}
+                        <button type="submit" class="button secondary">Next scan and track</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% else %}
+            <p class="hint">No shipments yet.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

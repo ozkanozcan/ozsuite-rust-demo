@@ -141,5 +141,27 @@ pub struct Playground {
         </div>
     </div>
 
+    <section class="card" id="image-captcha" style="margin-top:1rem">
+        <h2>Image captcha</h2>
+        <p class="hint">
+            laravel-captcha 0.3 also draws its own captcha, the counterpart of <code>mews/captcha</code>: nothing leaves the
+            server and no account is needed. The answer lives in the session as a salted digest, expires after a minute and
+            can be tried once, so a wrong answer needs a new image.
+        </p>
+        <form method="POST" action="/validation/image-captcha" class="row" style="align-items:end">
+            {{ csrf_field() }}
+            <div class="field">
+                {{ captcha_img("flat", {"class": "captcha-image", "alt": "Type the characters in this picture"}) }}
+                <a class="hint" href="/validation#image-captcha">New image</a>
+            </div>
+            <div class="field">
+                <label for="image_captcha">Characters in the picture</label>
+                <input type="text" id="image_captcha" name="image_captcha" autocomplete="off" class="{{ 'invalid' if error('image_captcha') }}">
+                {% if error("image_captcha") %}<p class="error-text">{{ error("image_captcha") }}</p>{% endif %}
+            </div>
+            <div class="field"><button type="submit">Check</button></div>
+        </form>
+    </section>
+
     {{ captcha_script() }}
 {% endblock %}

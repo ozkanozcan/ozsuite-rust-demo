@@ -1,0 +1,8 @@
+<dl class="facts">
+    <dt>Device</dt><dd>{{ detected.device_type }}{% if detected.device %} ({{ detected.device }}){% endif %}</dd>
+    <dt>Browser</dt><dd>{{ detected.browser or "-" }}</dd>
+    <dt>Engine</dt><dd>{{ detected.engine or "-" }}</dd>
+    <dt>Platform</dt><dd>{{ detected.platform or "-" }}</dd>
+    <dt>Flags</dt><dd>{{ detected.flags|join(", ") or "-" }}</dd>
+    <dt>User-Agent</dt><dd><code>{{ detected.user_agent or "(none)" }}</code></dd>
+</dl>

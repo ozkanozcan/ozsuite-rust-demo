@@ -1,0 +1,122 @@
+{% extends "layouts.app" %}
+
+{% block title %}Roles, permissions and two-factor{% endblock %}
+
+{% block content %}
+    <h1>Roles, permissions and two-factor</h1>
+    <p class="lead">
+        Two authorization packages side by side on the same seeded users, and two-factor authentication for one of them.
+        laravel-bouncer keeps abilities (with ownership and forbids) in its own tables with the <code>bouncer_</code> prefix,
+        because laravel-laratrust uses the table names <code>roles</code> and <code>permissions</code> too.
+    </p>
+    <div class="uses">
+        <span class="tag">laravel-bouncer</span>
+        <span class="tag">laravel-laratrust</span>
+        <span class="tag">laravel-google2fa</span>
+        <span class="tag">laravel-qrcode</span>
+    </div>
+
+    <section class="card">
+        <h2>laravel-bouncer</h2>
+        <p class="hint">
+            Admins may do everything, editors view, edit and publish every post, Cem may view posts and edit his own, and is
+            forbidden to delete any (a forbid wins over everything).
+        </p>
+        <div class="table-wrap">
+            <table class="matrix">
+                <thead><tr><th>User</th><th>Roles</th>{% for column in bouncer_columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                    {% for row in bouncer_rows %}
+                        <tr>
+                            <td>{{ row.user }}</td>
+                            <td>{{ row.roles|join(", ") or "-" }}</td>
+                            {% for answer in row.answers %}<td>{% if answer %}<span class="allowed">allowed</span>{% else %}<span class="denied">denied</span>{% endif %}</td>{% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+<pre>bouncer.allow("editor").to_on(["view", "edit", "publish"], Entity::class("posts")).await?;
+bouncer.allow(&amp;cem).to_own(Entity::class("posts")).to("edit").await?;
+bouncer.forbid(&amp;cem).to_on("delete", Entity::class("posts")).await?;
+bouncer.can(&amp;user, "edit", Entity::new("posts", 3).with("user_id", cem.id)).await?</pre>
+    </section>
+
+    <section class="card">
+        <h2>laravel-laratrust</h2>
+        <p class="hint">
+            Roles with permissions, and teams with the strict team check: Cem is an editor only inside the <code>blog</code>
+            team, so the checks without a team say no for him, and Barış's global role does not count inside the team.
+            <code>posts.*</code> is a wildcard check.
+        </p>
+        <div class="table-wrap">
+            <table class="matrix">
+                <thead><tr><th>User</th><th>Roles</th>{% for column in laratrust_columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                    {% for row in laratrust_rows %}
+                        <tr>
+                            <td>{{ row.user }}</td>
+                            <td>{{ row.roles|join(", ") or "-" }}</td>
+                            {% for answer in row.answers %}<td>{% if answer %}<span class="allowed">allowed</span>{% else %}<span class="denied">denied</span>{% endif %}</td>{% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+<pre>laratrust.user(cem.subject()).in_team("blog").add_role("editor").await?;
+laratrust.user(user.subject()).has_role("admin").await?
+laratrust.user(user.subject()).in_team("blog").has_role("editor").await?
+laratrust.user(user.subject()).is_able_to("posts.*").await?</pre>
+    </section>
+
+    <section class="card" id="two-factor">
+        <h2>Two-factor authentication with laravel-google2fa</h2>
+        <p class="hint">
+            Set up an authenticator app for {{ two_factor.holder }}: generate a secret, scan the QR code (made with
+            laravel-qrcode), then type the six digit code the app shows. The secret is stored on the demo user.
+        </p>
+        <div class="grid grid-2">
+            <div>
+                {% if two_factor.secret %}
+                    <div class="code-preview"><img src="{{ two_factor.qr_code }}" alt="QR code for the authenticator app" width="200" height="200"></div>
+                    <dl class="facts">
+                        <dt>Secret</dt><dd><code>{{ two_factor.secret }}</code></dd>
+                        <dt>URL</dt><dd><code>{{ two_factor.otpauth_url }}</code></dd>
+                    </dl>
+                {% else %}
+                    <p>No secret yet.</p>
+                {% endif %}
+                <form method="POST" action="/access/two-factor" style="margin-top:1rem">
+                    {{ csrf_field() }}
+                    <button type="submit" class="{{ 'button secondary' if two_factor.secret }}">{{ "Generate a new secret" if two_factor.secret else "Generate a secret" }}</button>
+                </form>
+            </div>
+            <div>
+                {% if two_factor.secret %}
+                    <form method="POST" action="/access/two-factor/verify">
+                        {{ csrf_field() }}
+                        <div class="field">
+                            <label for="code">Code from the app</label>
+                            <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" class="{{ 'invalid' if error('code') }}">
+                            {% if error("code") %}<p class="error-text">{{ error("code") }}</p>{% endif %}
+                        </div>
+                        <button type="submit">Verify</button>
+                    </form>
+                    {% if verification %}
+                        <div style="margin-top:1rem">
+                            {% if verification.valid %}
+                                <div class="alert alert-ok">The code {{ verification.code }} is valid. The session is now marked as verified.</div>
+                            {% else %}
+                                <div class="alert alert-error">The code {{ verification.code }} is not valid for this secret right now.</div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+<pre>let session = laravel::resolve::&lt;TwoFactorSession&gt;().await?;
+let secret = session.google2fa().generate_secret_key()?;
+let qr = session.qr_code_inline(&amp;user.email, &amp;secret)?;   // data: URI, SVG
+session.verify_google2fa(&amp;request, &amp;secret, &amp;code)?          // then session.login(&amp;request)</pre>
+            </div>
+        </div>
+    </section>
+{% endblock %}

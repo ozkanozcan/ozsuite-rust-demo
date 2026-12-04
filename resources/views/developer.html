@@ -1,0 +1,38 @@
+{% extends "layouts.app" %}
+
+{% block title %}Developer tools{% endblock %}
+
+{% block content %}
+    <h1>Developer tools</h1>
+    <p class="lead">
+        Two generators run against the demo's own SQLite database: laravel-migration-generator reads the schema of
+        <code>users</code> and <code>posts</code> and writes the migrations that recreate it, laravel-seed-generator turns
+        their first rows into seeders. Here the files are shown instead of written to disk.
+    </p>
+    <div class="uses">
+        <span class="tag">laravel-migration-generator</span>
+        <span class="tag">laravel-seed-generator</span>
+    </div>
+
+    <section class="card">
+        <h2>Migrations</h2>
+        <p class="hint">The same as <code>cargo run -- migrate:generate users,posts --skip-log</code>.</p>
+        {% for file in migrations %}
+            <h3><code>{{ file.path }}</code></h3>
+            <pre>{{ file.contents }}</pre>
+        {% endfor %}
+        {% if notes %}
+            <h3>Notes</h3>
+            <ul>{% for note in notes %}<li>{{ note }}</li>{% endfor %}</ul>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Seeders</h2>
+        <p class="hint">The same as <code>cargo run -- iseed posts --max=3 --orderby=id --noregister</code>, and for <code>users</code> with <code>--exclude=google2fa_secret</code>.</p>
+        {% for file in seeders %}
+            <h3><code>{{ file.path }}</code></h3>
+            <pre>{{ file.contents }}</pre>
+        {% endfor %}
+    </section>
+{% endblock %}
