@@ -18,7 +18,7 @@ OzSuite packages are community packages, not official Laravel packages. The full
 
 | Home | Access (bouncer, laratrust, google2fa) |
 | --- | --- |
-| ![Home page with the package catalog](docs/screenshots/home.png) | ![Roles and abilities tables](docs/screenshots/access.png) |
+| ![All 46 packages on the home page](docs/screenshots/all-packages.png) | ![Roles and abilities tables](docs/screenshots/access.png) |
 
 | Insights (trend) | Blog (filters, sorting, cache, revisions) |
 | --- | --- |
