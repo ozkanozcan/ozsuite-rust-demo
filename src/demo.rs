@@ -36,6 +36,9 @@ pub struct DemoConfig {
     /// domain. Comma separated; `*.example.com` allows every subdomain.
     #[env("DEMO_HOSTS", separator = ",")]
     pub hosts: Vec<String>,
+    /// Show the "Hire me" link in the navigation and the offer box above the footer.
+    #[env("DEMO_CTA", default = false)]
+    pub cta: bool,
 }
 
 /// The banner every page shows in public mode.

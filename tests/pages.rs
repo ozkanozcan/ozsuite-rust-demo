@@ -55,13 +55,29 @@ async fn the_home_page_lists_every_package(app: Application) {
     assert_eq!(app::catalog::PACKAGES.len(), 46);
 }
 
-#[laravel::test]
-async fn the_home_page_has_a_support_call_to_action(app: Application) {
+/// The application with `DEMO_CTA=true`.
+fn cta_app() -> Application {
+    app::testing::configure().with_env("DEMO_CTA", "true").create()
+}
+
+#[laravel::test(app = cta_app)]
+async fn the_call_to_action_shows_when_it_is_switched_on(app: Application) {
     app.get("/")
         .await
         .assert_ok()
+        .assert_see("Hire me")
         .assert_see("Hire the developer behind these packages")
         .assert_see_html("utm_campaign=cta#contact\" rel=\"noopener\">Start a project</a>");
+}
+
+#[laravel::test]
+async fn the_call_to_action_is_hidden_by_default(app: Application) {
+    app.get("/")
+        .await
+        .assert_ok()
+        .assert_dont_see("Hire me")
+        .assert_dont_see("Hire the developer behind these packages")
+        .assert_see_html("https://ozkanozcan.com/#contact");
 }
 
 #[laravel::test]

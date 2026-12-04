@@ -42,7 +42,9 @@
                             </div>
                         </div>
                     {% endfor %}
-                    <a class="nav-contact" href="https://ozkanozcan.com/laravel-rust/?utm_source=rustdemo&amp;utm_medium=demo&amp;utm_campaign=cta" rel="noopener">Hire me</a>
+                    {% if demo_cta %}
+                        <a class="nav-contact" href="https://ozkanozcan.com/laravel-rust/?utm_source=rustdemo&amp;utm_medium=demo&amp;utm_campaign=cta" rel="noopener">Hire me</a>
+                    {% endif %}
                 </nav>
             </div>
         </header>
@@ -61,28 +63,30 @@
             {% block content %}{% endblock %}
         </main>
 
-        <section class="cta" aria-labelledby="cta-title">
-            <div class="container">
-                <div class="cta-box">
-                    <img class="cta-photo" src="/img/ozkan-ozcan.webp?v={{ asset_version }}" width="112" height="112" alt="Özkan Özcan" loading="lazy" decoding="async">
-                    <div class="cta-text">
-                        <p class="cta-badge">Available for new projects</p>
-                        <h2 id="cta-title">Hire the developer behind these packages</h2>
-                        <p>I am Özkan Özcan. I ported, tested and published every package in this demo, and I can do the same for your code:</p>
-                        <ul class="cta-offers">
-                            <li>Port your Laravel package or application to Laravel Rust</li>
-                            <li>Move one slow service first and keep the rest in PHP</li>
-                            <li>Priority support and custom features for any OzSuite package</li>
-                        </ul>
-                    </div>
-                    <div class="cta-actions">
-                        <a class="button" href="https://ozkanozcan.com/laravel-rust/?utm_source=rustdemo&amp;utm_medium=demo&amp;utm_campaign=cta#contact" rel="noopener">Start a project</a>
-                        <a class="button secondary" href="https://ozkanozcan.com/laravel-rust/?utm_source=rustdemo&amp;utm_medium=demo&amp;utm_campaign=cta" rel="noopener">See my services</a>
-                        <p class="cta-note">I reply within one working day.</p>
+        {% if demo_cta %}
+            <section class="cta" aria-labelledby="cta-title">
+                <div class="container">
+                    <div class="cta-box">
+                        <img class="cta-photo" src="/img/ozkan-ozcan.webp?v={{ asset_version }}" width="112" height="112" alt="Özkan Özcan" loading="lazy" decoding="async">
+                        <div class="cta-text">
+                            <p class="cta-badge">Available for new projects</p>
+                            <h2 id="cta-title">Hire the developer behind these packages</h2>
+                            <p>I am Özkan Özcan. I ported, tested and published every package in this demo, and I can do the same for your code:</p>
+                            <ul class="cta-offers">
+                                <li>Port your Laravel package or application to Laravel Rust</li>
+                                <li>Move one slow service first and keep the rest in PHP</li>
+                                <li>Priority support and custom features for any OzSuite package</li>
+                            </ul>
+                        </div>
+                        <div class="cta-actions">
+                            <a class="button" href="https://ozkanozcan.com/laravel-rust/?utm_source=rustdemo&amp;utm_medium=demo&amp;utm_campaign=cta#contact" rel="noopener">Start a project</a>
+                            <a class="button secondary" href="https://ozkanozcan.com/laravel-rust/?utm_source=rustdemo&amp;utm_medium=demo&amp;utm_campaign=cta" rel="noopener">See my services</a>
+                            <p class="cta-note">I reply within one working day.</p>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
+        {% endif %}
 
         <footer class="site-footer">
             <div class="container">
