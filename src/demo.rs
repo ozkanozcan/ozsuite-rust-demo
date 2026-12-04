@@ -31,6 +31,10 @@ pub struct DemoConfig {
     /// Minutes between two rebuilds of the database in public mode.
     #[env("DEMO_RESET_MINUTES", default = 360)]
     pub reset_minutes: u32,
+    /// Hosts the application answers besides `APP_URL`'s, such as the custom domain and the `*.laravel.cloud`
+    /// domain. Comma separated; `*.example.com` allows every subdomain.
+    #[env("DEMO_HOSTS", separator = ",")]
+    pub hosts: Vec<String>,
 }
 
 /// The banner every page shows in public mode.
@@ -107,18 +111,50 @@ pub fn configure(config: &mut Config) {
     lighthouse.pagination_max_count = GRAPHQL_MAX_PAGE;
 }
 
-/// The middleware of public mode. Fly's proxy sets `X-Forwarded-For` and `X-Forwarded-Proto`; the proxy that calls
-/// the machine is trusted, so `request.ip()` is the visitor's address and URLs start with `https://`.
+/// The middleware of public mode, and the allowed hosts when `DEMO_HOSTS` names more.
+///
+/// The client address is the framework's: on Laravel Cloud (`LARAVEL_CLOUD=1`) it trusts the proxy that calls the
+/// application and takes the nearest `X-Forwarded-For` entry that proxy added, so `request.ip()`, and with it every
+/// rate limit, is the visitor's address. Proxies are not configured here, so that default stays in place.
 pub fn middleware(middleware: &mut MiddlewareConfig, config: &Config) {
+    let extra = &config.section::<DemoConfig>().hosts;
+    if !extra.is_empty() {
+        middleware.trust_hosts(allowed_hosts(&config.app.url, extra));
+    }
+
     if !public(config) {
         return;
     }
 
     middleware
-        .trust_proxies(["*"])
         .append(LimitBody::bytes(MAX_BODY_BYTES))
         .prepend(throttle)
         .prepend(headers);
+}
+
+/// The hosts the application answers: `APP_URL`'s host and its subdomains, as the framework allows by default in
+/// production, plus the extra ones.
+pub fn allowed_hosts(app_url: &str, extra: &[String]) -> Vec<String> {
+    let host = app_url
+        .split_once("://")
+        .map_or(app_url, |(_, rest)| rest)
+        .split(['/', ':', '?', '#'])
+        .next()
+        .unwrap_or_default();
+
+    let mut hosts = Vec::new();
+    if !host.is_empty() {
+        hosts.push(host.to_owned());
+        hosts.push(format!("*.{host}"));
+    }
+    hosts.extend(
+        extra
+            .iter()
+            .map(|host| host.trim().to_owned())
+            .filter(|host| !host.is_empty()),
+    );
+
+    hosts
 }
 
 /// Rebuilds the database every `DEMO_RESET_MINUTES` in public mode.
@@ -134,9 +170,17 @@ pub fn ticks(ticks: &mut Ticks, config: &Config) {
         .when(|host| host.is_server());
 }
 
-/// Drops every table, migrates and seeds, with the same commands the container runs when it starts: the demo seeder
-/// and laravel-turkiye's embedded provinces and districts.
+/// Rebuilds the database in the running server.
 pub async fn reset_database() -> laravel::Result<()> {
+    prepare_database().await?;
+    tracing::info!("public demo: the database was reset");
+
+    Ok(())
+}
+
+/// Drops every table, migrates and seeds, as `demo:start` does before it serves: the demo seeder and laravel-turkiye's
+/// embedded provinces and districts. Each step runs this binary as a separate command.
+pub async fn prepare_database() -> laravel::Result<()> {
     let program = std::env::current_exe()?.to_string_lossy().into_owned();
 
     process::run([program.as_str(), "migrate:fresh", "--seed", "--force"])
@@ -145,7 +189,6 @@ pub async fn reset_database() -> laravel::Result<()> {
     process::run([program.as_str(), "turkiye:seed"])
         .await?
         .ensure_successful()?;
-    tracing::info!("public demo: the database was reset");
 
     Ok(())
 }

@@ -350,3 +350,26 @@ async fn local_mode_is_unchanged(app: Application) {
 
     app.get("/robots.txt").await.assert_not_found();
 }
+
+#[test]
+fn the_allowed_hosts_are_app_urls_and_demo_hosts() {
+    let extra = [
+        "rustdemo.ozkanozcan.com".to_owned(),
+        " *.laravel.cloud ".to_owned(),
+        String::new(),
+    ];
+
+    assert_eq!(
+        demo::allowed_hosts("https://ozsuite-rust-demo-main-abc123.laravel.cloud", &extra),
+        [
+            "ozsuite-rust-demo-main-abc123.laravel.cloud",
+            "*.ozsuite-rust-demo-main-abc123.laravel.cloud",
+            "rustdemo.ozkanozcan.com",
+            "*.laravel.cloud",
+        ]
+    );
+    assert_eq!(
+        demo::allowed_hosts("http://127.0.0.1:8000/", &[]),
+        ["127.0.0.1", "*.127.0.0.1"]
+    );
+}

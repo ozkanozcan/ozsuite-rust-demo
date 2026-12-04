@@ -1,3 +1,4 @@
+mod demo_start;
 mod inspire;
 
 use laravel::schedule::{self, Schedule};
