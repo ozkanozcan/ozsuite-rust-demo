@@ -133,48 +133,89 @@ run is unchanged). Public mode (`src/demo.rs`) changes this:
 - Visitor posts are capped at 50 (the oldest is dropped), the post history at 500 revisions, demo shipments at
   20 and recorded missing URLs at 500. Redirects that leave the site are refused.
 - Every response carries a Content-Security-Policy and other security headers. Rate limits use the client address
-  the framework takes from Laravel Cloud's proxy (`X-Forwarded-For`, trusted only on Cloud).
+  the framework takes from `X-Forwarded-For`, trusted only from the proxies named in `LARAVEL_CLOUDFLARE_PROXIES`
+  (see [Docker](#docker)).
 - Search engines and AI assistants may index the home page and the pages of the navigation, on the canonical
   host only: `https://` plus the first `DEMO_HOSTS` entry (otherwise `APP_URL`). Every other response (other hosts
-  such as `*.laravel.cloud`, single posts, images, API endpoints, error pages) carries
+  such as another domain that points at the server, single posts, images, API endpoints, error pages) carries
   `X-Robots-Tag: noindex, follow`. The pages have a canonical link, their own meta description and Open Graph and
   Twitter tags; the home page adds JSON-LD. `/robots.txt` allows crawling (except the GraphQL endpoint) and names
   `/sitemap.xml` on the canonical host and disallows everything elsewhere; `/llms.txt` lists the pages for AI
   assistants. Descriptions live next to the page catalog in `src/catalog.rs`, the rest in `src/seo.rs`.
-- The SQLite database lives on the instance's ephemeral disk: `demo:start` runs `migrate:fresh --seed` and
-  `turkiye:seed` whenever an instance starts, and a tick rebuilds it in the running server every 6 hours
+- The SQLite database lives in `storage/app` and is disposable: `demo:start` runs `migrate:fresh --seed` and
+  `turkiye:seed` whenever the container starts, and a tick rebuilds it in the running server every 6 hours
   (`DEMO_RESET_MINUTES`).
 - Every page shows a banner saying so.
 - Cloudflare Web Analytics (cookieless) loads when `DEMO_ANALYTICS_TOKEN` is set; the Content-Security-Policy
   then also allows its two hosts.
 
-It runs on [Laravel Cloud](https://laravel.com/cloud/docs/deploy-guides/laravel-rust), which builds it from this
-repository: a Flex 512 MiB instance with scale to zero, one replica and no database, cache or queue resource. The
-environment's settings:
+### Docker
 
-- Build commands: `cargo build --release` only (remove the pre-filled `npm` lines, the demo has no `package.json`).
-- Deploy commands: none.
-- Start command: `ozsuite-demo demo:start`. It builds a fresh SQLite database in `storage/app`, then serves on
-  `PORT`; waking from scale to zero runs it again.
-- Health checks: startup and readiness on `/up`, liveness on the default check. `/up` answers before any
-  middleware, so neither the host check, the rate limits nor the database affect it.
-- Environment variables, besides the ones Cloud sets (`APP_KEY`, `APP_ENV`, `APP_DEBUG`, `APP_URL`, `PORT`,
-  `LOG_CHANNEL`, `LARAVEL_CLOUD`):
+The demo runs in a container behind Cloudflare and nginx: visitor, Cloudflare proxy, nginx on the host, the
+container on `127.0.0.1:<port>`. The `Dockerfile` builds it in two stages on Debian 13 (trixie): the official
+`rust:1.99` image runs `cargo build --release --locked`, and `debian:trixie-slim` receives the binary, `resources/`
+(page templates and the GeoIP test database), `public/` and `graphql/`. Migrations are compiled into the binary.
+The process runs as uid 10001 and `CMD` is `ozsuite-demo demo:start`: it builds a fresh SQLite database in
+`storage/app`, then serves on `0.0.0.0:8080` (`SERVER_HOST` and `SERVER_PORT`; the framework reads `PORT` only on
+Laravel Cloud).
+
+```shell
+docker build -t ozsuite-demo .
+
+docker run -d --name ozsuite-demo \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  --user 10001:10001 \
+  --tmpfs /app/storage/app:rw,uid=10001,gid=10001,mode=0700,size=64m \
+  --tmpfs /tmp:rw,size=16m \
+  -p 127.0.0.1:8080:8080 \
+  --env-file .env.production \
+  ozsuite-demo
+```
+
+- Writable paths: `/app/storage/app` (the SQLite database) and `/tmp` (the temporary files of multipart uploads).
+  Everything else stays read-only: logs go to stderr (`LOG_CHANNEL`), so `storage/logs` stays empty. The database is
+  rebuilt at every start, so a tmpfs is enough; use a volume on `/app/storage/app` to keep the file between restarts
+  (a named volume takes the image's owner, uid 10001).
+- Health check: `/up` answers 200 before any middleware, so neither the host check, the rate limits nor the
+  database affect it. The image has no `HEALTHCHECK` (no curl or wget, and the binary has no health command): probe
+  `http://127.0.0.1:8080/up` from the host.
+- Environment variables (`.env.production`, never in the repository):
 
   ```ini
+  APP_KEY=<output of `cargo run -- key:generate --show`>
+  APP_ENV=production
+  APP_URL=https://rustdemo.ozkanozcan.com
   DEMO_PUBLIC=true
-  DEMO_HOSTS=rustdemo.ozkanozcan.com,*.laravel.cloud
+  DEMO_HOSTS=rustdemo.ozkanozcan.com
   DEMO_ANALYTICS_TOKEN=<token>
   SESSION_DRIVER=database
   CACHE_STORE=database
   QUEUE_CONNECTION=sync
   MAIL_MAILER=log
   SESSION_SECURE_COOKIE=true
+  LARAVEL_CLOUDFLARE_TRUST_PROXIES=true
+  LARAVEL_CLOUDFLARE_PROXIES=172.16.0.0/12
   ```
 
-- Custom domain: `rustdemo.ozkanozcan.com`, added in the environment's network settings. In production the
-  application answers only `APP_URL`'s host and the hosts in `DEMO_HOSTS`, so both the custom domain and the
-  `*.laravel.cloud` domain work.
+- Client address and trusted proxies. The framework trusts `X-Forwarded-*` headers only from configured proxies, and
+  has no setting of its own for them besides code and Laravel Cloud's `LARAVEL_CLOUD` flag. The demo uses
+  laravel-cloudflare's: `LARAVEL_CLOUDFLARE_TRUST_PROXIES=true` trusts Cloudflare's address ranges (bundled in the
+  crate) plus `LARAVEL_CLOUDFLARE_PROXIES`, a comma separated list of addresses or networks. List the address nginx
+  connects from inside the container, which is the Docker network's gateway (`172.16.0.0/12` covers Docker's default
+  bridge networks; use your network's subnet when it differs). `request.ip()`, and with it every rate limit, is then
+  the nearest `X-Forwarded-For` entry that is not a trusted proxy: the visitor, as Cloudflare saw it. nginx must pass
+  the header on and keep the host:
+
+  ```nginx
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  ```
+
+  Do not set `LARAVEL_CLOUD=1` for this: it trusts any peer (`*`), which reports Cloudflare's edge address when two
+  proxies sit in front of the container, and it changes the listen address and port.
+- Hosts: in production the application answers only `APP_URL`'s host and the hosts in `DEMO_HOSTS`, so nginx must
+  pass the original `Host` header.
 
 ## Packages from crates.io
 

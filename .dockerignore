@@ -1,0 +1,15 @@
+# Keep the build context to what the image builds from.
+.git
+.gitignore
+.DS_Store
+target
+.env
+.env.*
+!.env.example
+.cargo/config.local.toml
+docs
+tests
+storage/app/*
+storage/logs/*
+Dockerfile
+.dockerignore
