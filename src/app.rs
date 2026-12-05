@@ -17,9 +17,11 @@ use crate::models::{Post, User};
 use crate::shipping::DemoCarriers;
 use crate::{breadcrumbs, catalog, demo, routes, seo};
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
-        .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_providers(|providers| {
             providers
