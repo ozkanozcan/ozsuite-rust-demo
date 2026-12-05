@@ -14,7 +14,7 @@ The Laravel Go counterpart of this application is
 OzSuite packages are community packages, not official Laravel packages. The full list lives at
 [ozkanozcan/laravel-rust-packages](https://github.com/ozkanozcan/laravel-rust-packages).
 
-> Laravel Rust (`laravel-rust` 0.1.6) and the OzSuite packages are in beta. APIs may change before 1.0.
+> Laravel Rust (`laravel-rust` 0.2) and the OzSuite packages are in beta. APIs may change before 1.0.
 
 ## Screenshots
 
