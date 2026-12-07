@@ -2456,9 +2456,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-captcha"
-version = "0.3.1"
+version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c127b7898588f23ba45b8e878628722b5e3cf32b79e5e37370b76beccecf676c"
+checksum = "842dd246e8341fc1a0d4bb084e76022100fd93403c44831b44f364c3bc8db3bc"
 dependencies = [
  "ab_glyph",
  "base64 0.22.1",
@@ -2842,9 +2842,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-purifier"
-version = "0.1.2"
+version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "89fba53ede1a900d24d7f025a405512dc38a5b02a4b6cf40047c7b85bb800cbd"
+checksum = "3a9639408cbd4697efba394edfd41a8f2bbda818b6a6ab567343d449370098b5"
 dependencies = [
  "ammonia",
  "laravel-rust",
@@ -3512,9 +3512,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-telegram"
-version = "0.2.1"
+version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d04ff20e0b41d359ba2c05afdbd300f796b7f02bb61259d89d5b429b46f1b045"
+checksum = "22782901d04d881cce85839e87f6e52efffc00f08d90a0a9da4513bee54d1343"
 dependencies = [
  "laravel-rust",
  "regex",
