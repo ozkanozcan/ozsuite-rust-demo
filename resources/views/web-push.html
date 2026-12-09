@@ -1,0 +1,102 @@
+{% extends "layouts.app" %}
+
+{% block title %}Web Push{% endblock %}
+
+{% block head %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endblock %}
+
+{% block content %}
+    {% set ready = vapid.readiness == "ready" %}
+    <h1>Web Push</h1>
+    <p class="lead">
+        laravel-webpush sends notifications to browsers through their push services (Chrome, Edge, Firefox and Safari):
+        it signs every request with your VAPID keys, encrypts the payload for the subscription and hands the message to
+        the framework's notification system as the <code>webpush</code> channel. The page registers a service worker,
+        subscribes this browser with the server's public key and stores the subscription; a test notification then goes
+        out through the channel to the subscriptions of this visitor only.
+    </p>
+    <div class="uses"><span class="tag">laravel-webpush</span></div>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>VAPID keys</h2>
+            {% if vapid.readiness == "ready" %}
+                <div class="alert alert-ok">VAPID keys are configured. Every browser subscription is bound to the public key, so keep the keys and do not change them.</div>
+                <p class="hint">Public key (the browser's <code>applicationServerKey</code>)</p>
+                <pre>{{ vapid.public_key }}</pre>
+            {% elif vapid.readiness == "public" %}
+                <div class="alert alert-warn">Web Push is switched off on the public demo: nothing is sent to a push service and no subscription is stored. Run the demo locally to try it.</div>
+            {% elif vapid.readiness == "invalid" %}
+                <div class="alert alert-error">The VAPID settings are set but unusable: {{ vapid.error }}</div>
+            {% else %}
+                <div class="alert alert-warn">No VAPID keys are configured, so the buttons are disabled. The page and the application work without them.</div>
+            {% endif %}
+            {% if vapid.readiness != "ready" and vapid.readiness != "public" %}
+                <p>Generate a key pair, which writes <code>VAPID_PUBLIC_KEY</code> and <code>VAPID_PRIVATE_KEY</code> into <code>.env</code>, then restart the server:</p>
+<pre>cargo run -- webpush:vapid</pre>
+                <p class="hint">Optionally set <code>VAPID_SUBJECT</code> to a <code>mailto:</code> address or an <code>https:</code> URL (Safari requires one); it defaults to <code>APP_URL</code>.</p>
+            {% endif %}
+        </section>
+
+        <section class="card" id="web-push"
+                 data-public-key="{{ vapid.public_key or '' }}"
+                 data-subscribe-url="/web-push/subscriptions"
+                 data-unsubscribe-url="/web-push/subscriptions/delete"
+                 data-test-url="/web-push/test">
+            <h2>Try it</h2>
+            <div class="button-row">
+                <button type="button" id="web-push-subscribe"{% if not ready %} disabled{% endif %}>Subscribe this browser</button>
+                <button type="button" id="web-push-test"{% if not ready %} disabled{% endif %}>Send me a test notification</button>
+                <button type="button" id="web-push-unsubscribe" class="secondary"{% if not ready %} disabled{% endif %}>Unsubscribe</button>
+            </div>
+            <div id="web-push-status" class="alert alert-warn" role="status" aria-live="polite">
+                {% if ready %}Subscribe this browser, then send the test notification.{% else %}Not available until VAPID keys are configured.{% endif %}
+            </div>
+            <p>Stored subscriptions of this visitor: <strong id="web-push-count">{{ subscriptions|length }}</strong></p>
+            {% if subscriptions %}
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Push service</th><th>Added</th></tr></thead>
+                        <tbody>
+                            {% for subscription in subscriptions %}
+                                <tr><td>{{ subscription.service }}</td><td>{{ subscription.added }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+            <p class="hint">The demo has no login, so the subscriptions are stored against your browser session. A subscription the push service reports as gone (404 or 410) is deleted by the channel.</p>
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>How it is wired</h2>
+<pre>// src/app.rs
+providers.add(laravel_webpush::WebPushServiceProvider);
+
+// the notifiable: one row per browser session
+impl HasPushSubscriptions for PushVisitor {}
+impl Receives&lt;WebPush&gt; for PushVisitor {
+    fn route(&amp;self) -> Option&lt;WebPushRoute&gt; { self.push_route() }
+}
+
+// storing what the page posts
+visitor.update_push_subscription(&amp;endpoint, Some(&amp;p256dh), Some(&amp;auth), None).await?;
+
+// the notification
+#[notification]
+impl PushTest {
+    #[via(WebPush)]
+    fn webpush(&amp;self, _visitor: &amp;PushVisitor) -> WebPushMessage {
+        WebPushMessage::create().title("OzSuite demo").body(self.text.clone())
+    }
+}
+notification::to(&amp;visitor).send(PushTest { text }).await?;</pre>
+        <p class="hint">
+            The service worker is <code>public/webpush-sw.js</code>, served from the site root as
+            <code>/webpush-sw.js</code>, and the page script is <code>public/js/web-push.js</code>. Environment:
+            <code>VAPID_PUBLIC_KEY</code>, <code>VAPID_PRIVATE_KEY</code>, <code>VAPID_SUBJECT</code>.
+        </p>
+    </section>
+{% endblock %}
+
+{% block scripts %}<script src="/js/web-push.js?v={{ asset_version }}" defer></script>{% endblock %}

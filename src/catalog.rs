@@ -124,6 +124,11 @@ pub const PAGE_GROUPS: &[PageGroup] = &[
                 "Preview Telegram, WhatsApp, SMS and mail notifications from the OzSuite channel packages for Laravel Rust. Nothing is sent in the public demo.",
             ),
             page(
+                "Web Push",
+                "/web-push",
+                "Subscribe this browser to Web Push and send it a test notification with the OzSuite Web Push package for Laravel Rust: VAPID keys, encrypted payloads.",
+            ),
+            page(
                 "AI and maps",
                 "/ai",
                 "Preview an OpenAI prompt and a Google geocoding request built by the OzSuite packages for Laravel Rust. The public demo shows requests, not replies.",
@@ -188,6 +193,12 @@ pub const PACKAGES: &[Package] = &[
         summary: "Mutlucell SMS notifications for Turkish numbers.",
         group: "Messaging",
         page: "/notifications",
+    },
+    Package {
+        name: "laravel-webpush",
+        summary: "Web Push notifications with VAPID and encrypted payloads.",
+        group: "Messaging",
+        page: "/web-push",
     },
     Package {
         name: "laravel-mailgun",

@@ -2,7 +2,7 @@ use laravel_breadcrumbs::{BindsRoutes, Breadcrumbs};
 
 use crate::http::handlers::{
     access, addresses, ai, calendar, codes, developer, graphql_demo, home, insights, locations, notifications,
-    payments, posts, redirects, shipping, validations, visitors,
+    payments, posts, redirects, shipping, validations, visitors, web_push,
 };
 
 /// The breadcrumb trail of every page, bound to the page's handler.
@@ -25,6 +25,7 @@ pub fn define(b: &mut Breadcrumbs) {
         ("visitor", "Visitor", "/visitor"),
         ("payments", "Payments", "/payments"),
         ("shipping", "Shipping", "/shipping"),
+        ("web-push", "Web Push", "/web-push"),
         ("ai", "AI and maps", "/ai"),
         ("graphql", "GraphQL", "/graphql-demo"),
         ("developer", "Developer tools", "/developer"),
@@ -71,6 +72,7 @@ pub fn define(b: &mut Breadcrumbs) {
         .bind_handler(payments::store, "payments")
         .bind_handler(shipping::show, "shipping")
         .bind_handler(shipping::check, "shipping")
+        .bind_handler(web_push::show, "web-push")
         .bind_handler(ai::create, "ai")
         .bind_handler(ai::prompt, "ai")
         .bind_handler(ai::geocode, "ai")

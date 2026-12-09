@@ -4,6 +4,7 @@ use laravel::prelude::*;
 use crate::http::handlers::{
     access, addresses, ai, barcodes, calendar, codes, developer, districts, graphql_demo, home, insights, locations,
     mails, notifications, payments, post_slugs, posts, provinces, qr_codes, redirects, shipping, validations, visitors,
+    web_push,
 };
 use crate::seo;
 
@@ -59,6 +60,10 @@ pub fn routes(route: &mut Router) {
     route.get("/notifications", notifications::create);
     route.post("/notifications", notifications::store);
     route.post("/mail", mails::store);
+    route.get("/web-push", web_push::show);
+    route.post("/web-push/subscriptions", web_push::store);
+    route.post("/web-push/subscriptions/delete", web_push::destroy);
+    route.post("/web-push/test", web_push::test);
     route.get("/ai", ai::create);
     route.post("/ai/prompt", ai::prompt);
     route.post("/ai/geocode", ai::geocode);

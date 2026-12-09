@@ -1,7 +1,7 @@
 # OzSuite demo
 
 A small showcase application for **OzSuite**, a family of open-source packages for
-[Laravel Rust](https://laravel.com/rust) by Özkan Özcan. It registers all 46 packages in one real
+[Laravel Rust](https://laravel.com/rust) by Özkan Özcan. It registers all 47 packages in one real
 application, proves they work together, and shows how to use each of them: validation rules, view
 functions and filters, route model binding, model hooks, notification channels, mail transports,
 console commands and database tables.
@@ -20,7 +20,7 @@ OzSuite packages are community packages, not official Laravel packages. The full
 
 | Home | Access (bouncer, laratrust, google2fa) |
 | --- | --- |
-| ![All 46 packages on the home page](docs/screenshots/all-packages.png) | ![Roles and abilities tables](docs/screenshots/access.png) |
+| ![All 47 packages on the home page](docs/screenshots/all-packages.png) | ![Roles and abilities tables](docs/screenshots/access.png) |
 
 | Insights (trend) | Blog (filters, sorting, cache, revisions) |
 | --- | --- |
@@ -60,6 +60,7 @@ Then open <http://127.0.0.1:8000>.
 | Blog: Turkish slugs, Sqids ids in URLs, a PHP compatible Hashids example, breadcrumbs with JSON-LD, sanitized bodies, filters from the query string, sortable columns, a cached list and an edit form with revision history | `/posts` | laravel-slug, laravel-sqids, laravel-hashids, laravel-breadcrumbs, laravel-purifier, laravel-model-filter, laravel-column-sortable, laravel-query-cache, laravel-revisionable |
 | Where am I: GeoIP lookup of the visitor and of any address | `/where-am-i` | laravel-geoip |
 | Notifications and mail: a demo message through each channel, a demo email through the chosen mailer | `/notifications` | laravel-telegram, laravel-whatsapp, laravel-twilio, laravel-netgsm, laravel-iletimerkezi, laravel-mutlucell, laravel-mailgun, laravel-postmark, laravel-sendgrid |
+| Web Push: subscribe this browser, send it a test notification through the `webpush` channel (needs VAPID keys) | `/web-push` | laravel-webpush |
 | Insights: posts per month and per day as server-side SVG bar charts | `/insights` | laravel-trend |
 | Access: roles and abilities, roles, permissions and teams as allowed and denied tables over seeded users, two-factor setup with a QR code and a code check | `/access` | laravel-bouncer, laravel-laratrust, laravel-google2fa, laravel-qrcode |
 | Visitor: browser, platform and device of the current or a pasted User-Agent, the real client IP behind Cloudflare, initials avatars as SVG and PNG | `/visitor` | laravel-browser-detect, laravel-cloudflare, laravel-initials-avatar |
@@ -97,6 +98,7 @@ in `.env` (never commit `.env`; only `.env.example` is in the repository):
 | laravel-paytr | `PAYTR_MERCHANT_ID`, `PAYTR_MERCHANT_KEY`, `PAYTR_MERCHANT_SALT` |
 | laravel-mollie | `MOLLIE_KEY` |
 | laravel-paypal-rest | `PAYPAL_SANDBOX_CLIENT_ID`, `PAYPAL_SANDBOX_CLIENT_SECRET` |
+| laravel-webpush | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (run `cargo run -- webpush:vapid`; optional `VAPID_SUBJECT`) |
 | laravel-openai | `OPENAI_API_KEY` (and `OPENAI_ORGANIZATION`) |
 | laravel-geocoder | `GOOGLE_MAPS_API_KEY`, or `GEOCODER_PROVIDERS=nominatim` with `NOMINATIM_USER_AGENT` |
 
@@ -239,13 +241,14 @@ No test touches the network: the Turnstile siteverify is answered by the framewo
 
 ## Project layout
 
-- `src/app.rs`: the providers of all 46 packages, demo defaults, a purifier profile, middleware and routes.
+- `src/app.rs`: the providers of all 47 packages, demo defaults, a purifier profile, middleware and routes.
 - `src/breadcrumbs.rs`: the breadcrumb definitions, bound to the handlers.
 - `src/catalog.rs`: the package list of the home page.
 - `src/demo.rs`: public demo mode (`DEMO_PUBLIC`).
 - `src/http/handlers/`: one module per resource.
 - `src/models/post.rs`: the `Post` model with the slug hooks and the Sqids route binding.
-- `src/notifications.rs`: the demo notifications and their payload previews.
+- `src/models/push_visitor.rs`: the notifiable of the Web Push page, one row per browser session.
+- `src/notifications.rs`: the demo notifications, their payload previews and the Web Push test notification.
 - `database/`: migrations and the demo seeder.
 - `resources/views/`: the MiniJinja views; `public/`: CSS and JavaScript.
 

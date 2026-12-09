@@ -21,3 +21,4 @@ pub mod redirects;
 pub mod shipping;
 pub mod validations;
 pub mod visitors;
+pub mod web_push;

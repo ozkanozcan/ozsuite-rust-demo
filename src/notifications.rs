@@ -1,4 +1,4 @@
-//! The demo notification sent through one of the six OzSuite messaging channels.
+//! The demo notifications: one sent through one of the six OzSuite messaging channels, and the Web Push test.
 
 use laravel::notification;
 use laravel::notification::{Receives, Selected};
@@ -7,8 +7,12 @@ use laravel_mutlucell::{Mutlucell, MutlucellConfig, MutlucellMessage};
 use laravel_netgsm::{Netgsm, NetgsmConfig, NetgsmMessage};
 use laravel_telegram::{Telegram, TelegramConfig, TelegramMessage};
 use laravel_twilio::{SmsMessage, Twilio, TwilioConfig, TwilioMessage};
+use laravel_webpush::{WebPush, WebPushMessage};
 use laravel_whatsapp::{Whatsapp, WhatsappConfig, WhatsappMessage};
 use serde::Serialize;
+use serde_json::json;
+
+use crate::models::PushVisitor;
 
 /// The channels the demo page offers, in the order of the select box.
 pub const CHANNELS: &[&str] = &["telegram", "whatsapp", "twilio", "netgsm", "iletimerkezi", "mutlucell"];
@@ -185,4 +189,24 @@ pub async fn send(channel: &str, recipient: &DemoRecipient, text: &str) -> larav
 
 fn pretty(message: &impl Serialize) -> serde_json::Result<String> {
     serde_json::to_string_pretty(message)
+}
+
+/// The test notification of the Web Push page: what the service worker shows.
+#[derive(Debug, Clone)]
+pub struct PushTest {
+    pub text: String,
+}
+
+#[notification]
+impl PushTest {
+    #[via(WebPush)]
+    fn webpush(&self, _visitor: &PushVisitor) -> WebPushMessage {
+        WebPushMessage::create()
+            .title("OzSuite demo")
+            .body(self.text.clone())
+            .icon("/favicon.ico")
+            .tag("ozsuite-demo")
+            .data(json!({ "url": "/web-push" }))
+            .ttl(60)
+    }
 }

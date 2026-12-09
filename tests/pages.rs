@@ -22,6 +22,7 @@ async fn every_page_renders(app: Application) {
         "/visitor",
         "/payments",
         "/shipping",
+        "/web-push",
         "/ai",
         "/graphql-demo",
         "/developer",
@@ -52,7 +53,7 @@ async fn the_home_page_lists_every_package(app: Application) {
             .assert_see_html(&format!("https://crates.io/crates/{}", package.name));
     }
 
-    assert_eq!(app::catalog::PACKAGES.len(), 46);
+    assert_eq!(app::catalog::PACKAGES.len(), 47);
 }
 
 /// The application with `DEMO_CTA=true`.

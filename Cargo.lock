@@ -3536,6 +3536,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "laravel-webpush"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9f4b9ddf686b625470e74495622e0c17ca54b5b7512e99556a7237ae5142ce99"
+dependencies = [
+ "base64 0.22.1",
+ "futures-util",
+ "laravel-rust",
+ "reqwest",
+ "ring",
+ "rustls",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "laravel-whatsapp"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4083,6 +4102,7 @@ dependencies = [
  "laravel-turkiye-kargo",
  "laravel-twilio",
  "laravel-vat",
+ "laravel-webpush",
  "laravel-whatsapp",
  "laravel-world",
  "mimalloc",

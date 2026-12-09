@@ -74,6 +74,7 @@ pub fn configure() -> ApplicationBuilder {
                 .add(laravel_turkiye_kargo::KargoServiceProvider)
                 .add(laravel_twilio::TwilioServiceProvider)
                 .add(laravel_vat::VatServiceProvider)
+                .add(laravel_webpush::WebPushServiceProvider)
                 .add(laravel_whatsapp::WhatsappServiceProvider)
                 .add(laravel_world::WorldServiceProvider);
         })

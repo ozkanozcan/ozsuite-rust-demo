@@ -405,7 +405,12 @@ pub fn is_local_target(target: &str) -> bool {
 }
 
 /// The files the layout and the pages link from `public/`.
-const ASSETS: [&str; 3] = ["public/css/app.css", "public/js/address.js", "public/js/graphql.js"];
+const ASSETS: [&str; 4] = [
+    "public/css/app.css",
+    "public/js/address.js",
+    "public/js/graphql.js",
+    "public/js/web-push.js",
+];
 
 /// A short version of the public assets, added to their URLs as `?v=`.
 ///
