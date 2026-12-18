@@ -24,18 +24,18 @@ pub struct TrackQuery {
 pub struct NewShipment {
     #[validate(
         required,
-        one_of(
-            "yurtici",
-            "aras",
-            "mng",
-            "ptt",
-            "surat",
-            "ups_tr",
-            "hepsijet",
-            "kolaygelsin",
-            "sendeo",
-            "trendyol_express"
-        )
+        one_of([
+                "yurtici",
+                "aras",
+                "mng",
+                "ptt",
+                "surat",
+                "ups_tr",
+                "hepsijet",
+                "kolaygelsin",
+                "sendeo",
+                "trendyol_express"
+        ])
     )]
     pub carrier: String,
     #[validate(required, max_length(100))]

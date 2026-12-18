@@ -12,7 +12,7 @@ pub const MAILERS: &[&str] = &["mailgun", "postmark", "sendgrid"];
 #[laravel::input]
 #[validate(anyone)]
 pub struct MailInput {
-    #[validate(required, one_of("mailgun", "postmark", "sendgrid"))]
+    #[validate(required, one_of(["mailgun", "postmark", "sendgrid"]))]
     pub mailer: String,
     #[validate(required, email, max_length(150))]
     pub to: String,

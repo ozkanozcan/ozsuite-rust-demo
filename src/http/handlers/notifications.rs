@@ -10,7 +10,7 @@ use crate::notifications::{self, CHANNELS, DemoRecipient};
 pub struct NotificationInput {
     #[validate(
         required,
-        one_of("telegram", "whatsapp", "twilio", "netgsm", "iletimerkezi", "mutlucell")
+        one_of(["telegram", "whatsapp", "twilio", "netgsm", "iletimerkezi", "mutlucell"])
     )]
     pub channel: String,
     #[validate(required, max_length(64))]
