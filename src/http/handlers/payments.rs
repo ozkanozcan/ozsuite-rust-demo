@@ -23,7 +23,7 @@ const PREVIEW_MERCHANT_SALT: &str = "preview-merchant-salt";
 #[laravel::input]
 #[validate(anyone)]
 pub struct Checkout {
-    #[validate(required, one_of("paytr", "mollie", "paypal"))]
+    #[validate(required, one_of(["paytr", "mollie", "paypal"]))]
     pub provider: String,
     #[validate(required, regex(r"^\d{1,6}(\.\d{1,2})?$"))]
     pub amount: String,

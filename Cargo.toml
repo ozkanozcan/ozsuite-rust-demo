@@ -13,7 +13,7 @@ publish = false
 name = "app"
 
 [dependencies]
-laravel-rust = { version = "0.3", default-features = false, features = ["database-sqlite", "minijinja"] }
+laravel-rust = { version = "0.4", default-features = false, features = ["database-sqlite", "minijinja"] }
 mimalloc = "0.1"
 rust_decimal = "1"
 serde = { version = "1", features = ["derive"] }
@@ -40,7 +40,7 @@ laravel-iban = "0.1"
 laravel-iletimerkezi = "0.1"
 laravel-initials-avatar = "0.1"
 laravel-laratrust = "0.3"
-laravel-lighthouse = "0.3"
+laravel-lighthouse = "0.6"
 laravel-mailgun = "0.1"
 laravel-migration-generator = "0.3"
 laravel-model-filter = "0.1"
@@ -51,7 +51,7 @@ laravel-netgsm = "0.1"
 laravel-openai = "0.1"
 laravel-paypal-rest = "0.1"
 laravel-paytr = "0.3"
-laravel-postcodes = "0.4"
+laravel-postcodes = "0.5"
 laravel-postmark = "0.2"
 laravel-purifier = "0.1"
 laravel-qrcode = "0.1"
