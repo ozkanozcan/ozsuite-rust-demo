@@ -27,7 +27,7 @@ pub const AUTHOR_GITHUB: &str = "https://github.com/ozkanozcan";
 pub const SITE_NAME: &str = "OzSuite for Laravel Rust";
 /// The share image, relative to the canonical base URL. Raise `v` when the file changes: the CDN and the
 /// social networks cache the image by its URL.
-pub const IMAGE_PATH: &str = "/img/og.jpg?v=2";
+pub const IMAGE_PATH: &str = "/img/og.jpg?v=3";
 pub const IMAGE_WIDTH: u32 = 1200;
 pub const IMAGE_HEIGHT: u32 = 630;
 
