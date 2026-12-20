@@ -5,9 +5,13 @@
 {% block content %}
     <h1>OzSuite for Laravel Rust</h1>
     <p class="lead">
-        One small application that registers all {{ packages|length }} OzSuite packages side by side and shows how to use each of them:
+        One small application that registers {{ packages|length }} of the {{ packages|length + packages_without_demo|length }} OzSuite packages side by side and shows how to use each of them:
         validation rules, view functions and filters, route model binding, model hooks and events, notification
         channels, mail transports, payment providers, a GraphQL endpoint, console commands and database tables.
+    </p>
+    <p>
+        {{ packages_without_demo|length }} more are on crates.io and not in the demo yet:
+        {% for name in packages_without_demo %}<a href="https://crates.io/crates/{{ name }}" rel="noopener">{{ name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.
     </p>
 
     {% for group in packages|groupby("group") %}

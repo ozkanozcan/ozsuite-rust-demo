@@ -157,6 +157,15 @@ pub fn page_groups() -> &'static [PageGroup] {
     PAGE_GROUPS
 }
 
+/// The OzSuite packages on crates.io that the demo does not register yet.
+pub const PACKAGES_WITHOUT_DEMO: &[&str] = &[
+    "laravel-fastexcel",
+    "laravel-fcm",
+    "laravel-flash",
+    "laravel-localized-routes",
+    "laravel-uuid",
+];
+
 pub const PACKAGES: &[Package] = &[
     Package {
         name: "laravel-telegram",

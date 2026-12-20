@@ -54,6 +54,11 @@ async fn the_home_page_lists_every_package(app: Application) {
     }
 
     assert_eq!(app::catalog::PACKAGES.len(), 47);
+
+    response.assert_see("registers 47 of the 52 OzSuite packages");
+    for name in app::catalog::PACKAGES_WITHOUT_DEMO {
+        response.assert_see_html(&format!("https://crates.io/crates/{name}"));
+    }
 }
 
 /// The application with `DEMO_CTA=true`.
