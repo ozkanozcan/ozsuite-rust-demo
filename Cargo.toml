@@ -31,6 +31,7 @@ laravel-browser-detect = "0.1"
 laravel-captcha = "0.3"
 laravel-cloudflare = "0.1"
 laravel-column-sortable = "0.1"
+laravel-fcm = "0.1"
 laravel-geocoder = "0.1"
 laravel-geoip = "0.1"
 laravel-google2fa = { version = "0.1", features = ["qrcode"] }

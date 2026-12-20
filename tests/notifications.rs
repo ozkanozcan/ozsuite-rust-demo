@@ -1,4 +1,4 @@
-use app::notifications::{ChatAlert, SmsAlert};
+use app::notifications::{ChatAlert, PushAlert, SmsAlert};
 use laravel::mail::{self, Message};
 use laravel::notification;
 use laravel::testing::prelude::*;
@@ -19,6 +19,36 @@ async fn without_credentials_only_the_payload_is_shown(app: Application) {
             .assert_see("Preview only")
             .assert_see("Siparişiniz yola çıktı.");
     }
+
+    notifications.assert_nothing_sent();
+}
+
+#[laravel::test]
+async fn the_page_offers_firebase_cloud_messaging(app: Application) {
+    app.get("/notifications")
+        .await
+        .assert_ok()
+        .assert_see("fcm (preview only)")
+        .assert_see("laravel-fcm");
+}
+
+#[laravel::test]
+async fn the_fcm_preview_is_the_http_v1_request_body(app: Application) {
+    let notifications = notification::fake();
+
+    app.post("/notifications")
+        .form([
+            ("channel", "fcm"),
+            ("to", "device-token-123"),
+            ("text", "Siparişiniz yola çıktı."),
+        ])
+        .await
+        .assert_ok()
+        .assert_see("Preview only")
+        .assert_see("&quot;message&quot;")
+        .assert_see("&quot;token&quot;: &quot;device-token-123&quot;")
+        .assert_see("&quot;title&quot;: &quot;OzSuite demo&quot;")
+        .assert_see("&quot;body&quot;: &quot;Siparişiniz yola çıktı.&quot;");
 
     notifications.assert_nothing_sent();
 }
@@ -53,6 +83,27 @@ async fn configured_channels_send_through_the_framework(app: Application) {
     notifications
         .assert_sent_where::<ChatAlert>(|sent| sent.notification().channel == "telegram")
         .assert_sent_where::<SmsAlert>(|sent| sent.notification().channel == "netgsm");
+}
+
+fn app_with_fcm() -> Application {
+    app::testing::configure()
+        .with_env("FCM_CREDENTIALS_JSON", r#"{"type":"service_account"}"#)
+        .create()
+}
+
+#[laravel::test(app = app_with_fcm)]
+async fn a_configured_fcm_channel_sends_through_the_framework(app: Application) {
+    let notifications = notification::fake();
+
+    app.get("/notifications").await.assert_ok().assert_see("fcm (live)");
+
+    app.post("/notifications")
+        .form([("channel", "fcm"), ("to", "device-token-123"), ("text", "Merhaba")])
+        .await
+        .assert_ok()
+        .assert_see("Sent through fcm.");
+
+    notifications.assert_sent_where::<PushAlert>(|sent| sent.notification().text == "Merhaba");
 }
 
 #[laravel::test]

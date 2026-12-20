@@ -121,7 +121,7 @@ pub const PAGE_GROUPS: &[PageGroup] = &[
             page(
                 "Notifications",
                 "/notifications",
-                "Preview Telegram, WhatsApp, SMS and mail notifications from the OzSuite channel packages for Laravel Rust. Nothing is sent in the public demo.",
+                "Preview Telegram, WhatsApp, push, SMS and mail notifications from the OzSuite channel packages for Laravel Rust. Nothing is sent in the public demo.",
             ),
             page(
                 "Web Push",
@@ -160,7 +160,6 @@ pub fn page_groups() -> &'static [PageGroup] {
 /// The OzSuite packages on crates.io that the demo does not register yet.
 pub const PACKAGES_WITHOUT_DEMO: &[&str] = &[
     "laravel-fastexcel",
-    "laravel-fcm",
     "laravel-flash",
     "laravel-localized-routes",
     "laravel-uuid",
@@ -200,6 +199,12 @@ pub const PACKAGES: &[Package] = &[
     Package {
         name: "laravel-mutlucell",
         summary: "Mutlucell SMS notifications for Turkish numbers.",
+        group: "Messaging",
+        page: "/notifications",
+    },
+    Package {
+        name: "laravel-fcm",
+        summary: "Firebase Cloud Messaging push notifications over the HTTP v1 API.",
         group: "Messaging",
         page: "/notifications",
     },

@@ -40,6 +40,7 @@ fn public_app_with_credentials() -> Application {
             ("NETGSM_USERCODE", "8500000000"),
             ("NETGSM_PASSWORD", "test-password"),
             ("NETGSM_HEADER", "OZSUITE"),
+            ("FCM_CREDENTIALS_JSON", r#"{"type":"service_account"}"#),
             ("MAILGUN_DOMAIN", "mg.example.com"),
             ("MAILGUN_SECRET", "key-test"),
             ("MOLLIE_KEY", "test_dHar4XY7LxsDOtmnkVtjNVWXLSlXsM"),
@@ -56,7 +57,7 @@ async fn outbound_actions_are_refused(app: Application) {
     let http = client::fake().prevent_stray_requests();
     let notifications = notification::fake();
 
-    for channel in ["telegram", "netgsm"] {
+    for channel in ["telegram", "netgsm", "fcm"] {
         app.post("/notifications")
             .form([("channel", channel), ("to", "05321234567"), ("text", "Merhaba")])
             .await

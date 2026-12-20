@@ -1,7 +1,8 @@
-//! The demo notifications: one sent through one of the six OzSuite messaging channels, and the Web Push test.
+//! The demo notifications: one sent through one of the seven OzSuite messaging channels, and the Web Push test.
 
 use laravel::notification;
 use laravel::notification::{Receives, Selected};
+use laravel_fcm::{Fcm, FcmConfig, FcmMessage, FcmNotification};
 use laravel_iletimerkezi::{Iletimerkezi, IletimerkeziConfig, IletimerkeziMessage};
 use laravel_mutlucell::{Mutlucell, MutlucellConfig, MutlucellMessage};
 use laravel_netgsm::{Netgsm, NetgsmConfig, NetgsmMessage};
@@ -15,9 +16,17 @@ use serde_json::json;
 use crate::models::PushVisitor;
 
 /// The channels the demo page offers, in the order of the select box.
-pub const CHANNELS: &[&str] = &["telegram", "whatsapp", "twilio", "netgsm", "iletimerkezi", "mutlucell"];
+pub const CHANNELS: &[&str] = &[
+    "telegram",
+    "whatsapp",
+    "fcm",
+    "twilio",
+    "netgsm",
+    "iletimerkezi",
+    "mutlucell",
+];
 
-/// A recipient typed into the demo form: a chat id or a phone number.
+/// A recipient typed into the demo form: a chat id, a phone number or a device token.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DemoRecipient {
     pub route: String,
@@ -35,8 +44,14 @@ macro_rules! receives {
 
 receives!(Telegram, Whatsapp, Twilio, Netgsm, Iletimerkezi, Mutlucell);
 
-/// A chat message for Telegram or WhatsApp. The framework allows four channels per notification, so the six demo
-/// channels are split over [`ChatAlert`] and [`SmsAlert`].
+impl Receives<Fcm> for DemoRecipient {
+    fn route(&self) -> Option<Vec<String>> {
+        Some(vec![self.route.clone()])
+    }
+}
+
+/// A chat message for Telegram or WhatsApp. The framework allows four channels per notification, so the demo
+/// channels are split over [`ChatAlert`], [`PushAlert`] and [`SmsAlert`].
 #[derive(Debug, Clone)]
 pub struct ChatAlert {
     pub channel: String,
@@ -61,6 +76,20 @@ impl ChatAlert {
         } else {
             channels.add(Whatsapp);
         }
+    }
+}
+
+/// A push notification to one device through Firebase Cloud Messaging.
+#[derive(Debug, Clone)]
+pub struct PushAlert {
+    pub text: String,
+}
+
+#[notification]
+impl PushAlert {
+    #[via(Fcm)]
+    fn fcm(&self, _recipient: &DemoRecipient) -> FcmMessage {
+        fcm_message(&self.text)
     }
 }
 
@@ -128,13 +157,21 @@ fn twilio_message(text: &str) -> TwilioMessage {
     SmsMessage::create(format!("OzSuite demo: {text}")).into()
 }
 
-/// What the channel would send, as the JSON the channel serializes.
+fn fcm_message(text: &str) -> FcmMessage {
+    FcmMessage::create()
+        .notification(FcmNotification::create("OzSuite demo", text))
+        .data([("url", "/notifications")])
+        .android(json!({ "notification": { "sound": "default" } }))
+}
+
+/// What the channel would send, as the JSON the channel serializes. For FCM that is the body of the HTTP v1 request.
 pub fn preview(channel: &str, recipient: &DemoRecipient, text: &str) -> serde_json::Result<String> {
     let to = recipient.route.clone();
 
     match channel {
         "telegram" => pretty(&telegram_message(text).to(to)),
         "whatsapp" => pretty(&whatsapp_message(text).to(to)),
+        "fcm" => pretty(&json!({ "message": fcm_message(text).token(to).payload() })),
         "twilio" => pretty(&twilio_message(text)),
         "netgsm" => pretty(&NetgsmMessage::create(text).to(to)),
         "iletimerkezi" => pretty(&IletimerkeziMessage::create(text).iys(false).to(to)),
@@ -156,6 +193,11 @@ pub fn is_configured(channel: &str) -> bool {
         "whatsapp" => {
             let whatsapp = config.section::<WhatsappConfig>();
             !whatsapp.phone_number_id.is_empty() && !whatsapp.access_token.is_empty()
+        }
+        "fcm" => {
+            let fcm = config.section::<FcmConfig>();
+            fcm.credentials.as_deref().is_some_and(|path| !path.is_empty())
+                || fcm.credentials_json.as_deref().is_some_and(|json| !json.is_empty())
         }
         "twilio" => {
             let twilio = config.section::<TwilioConfig>();
@@ -183,6 +225,7 @@ pub async fn send(channel: &str, recipient: &DemoRecipient, text: &str) -> larav
 
     match channel.as_str() {
         "telegram" | "whatsapp" => notification::to(recipient).send(ChatAlert { channel, text }).await,
+        "fcm" => notification::to(recipient).send(PushAlert { text }).await,
         _ => notification::to(recipient).send(SmsAlert { channel, text }).await,
     }
 }
