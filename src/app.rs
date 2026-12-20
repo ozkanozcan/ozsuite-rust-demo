@@ -120,7 +120,6 @@ pub fn configure() -> ApplicationBuilder {
             views.share("demo_banner", demo::BANNER);
             views.share("asset_version", demo::asset_version());
             views.share("packages", catalog::PACKAGES);
-            views.share("packages_without_demo", catalog::PACKAGES_WITHOUT_DEMO);
             views.share("page_groups", catalog::page_groups());
             views.share("seo", seo::Seo::new(config, None));
             seo::init();

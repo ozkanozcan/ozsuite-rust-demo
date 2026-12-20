@@ -1,7 +1,7 @@
 # OzSuite demo
 
 A small showcase application for **OzSuite**, a family of open-source packages for
-[Laravel Rust](https://laravel.com/rust) by Özkan Özcan. It registers 47 of the 52 packages in one real
+[Laravel Rust](https://laravel.com/rust) by Özkan Özcan. It registers all 52 packages in one real
 application, proves they work together, and shows how to use each of them: validation rules, view
 functions and filters, route model binding, model hooks, notification channels, mail transports,
 console commands and database tables.
@@ -20,7 +20,7 @@ OzSuite packages are community packages, not official Laravel packages. The full
 
 | Home | Access (bouncer, laratrust, google2fa) |
 | --- | --- |
-| ![The 47 packages on the home page](docs/screenshots/all-packages.png) | ![Roles and abilities tables](docs/screenshots/access.png) |
+| ![The packages on the home page](docs/screenshots/all-packages.png) | ![Roles and abilities tables](docs/screenshots/access.png) |
 
 | Insights (trend) | Blog (filters, sorting, cache, revisions) |
 | --- | --- |
@@ -241,7 +241,7 @@ No test touches the network: the Turnstile siteverify is answered by the framewo
 
 ## Project layout
 
-- `src/app.rs`: the providers of the 47 packages, demo defaults, a purifier profile, middleware and routes.
+- `src/app.rs`: the providers of the 52 packages, demo defaults, a purifier profile, middleware and routes.
 - `src/breadcrumbs.rs`: the breadcrumb definitions, bound to the handlers.
 - `src/catalog.rs`: the package list of the home page.
 - `src/demo.rs`: public demo mode (`DEMO_PUBLIC`).
