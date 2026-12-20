@@ -66,12 +66,17 @@ pub const PAGE_GROUPS: &[PageGroup] = &[
             page(
                 "Codes",
                 "/codes",
-                "Generate QR codes and 1D barcodes (Code 128, EAN, UPC) as SVG or PNG on the fly with the OzSuite QR code and barcode packages for Laravel Rust.",
+                "Generate QR codes, 1D barcodes (Code 128, EAN, UPC) and UUIDs of versions 1 to 8, and inspect any UUID, with OzSuite packages for Laravel Rust.",
             ),
             page(
                 "Calendar",
                 "/calendar",
                 "Look up public holidays and count business days for any country with the OzSuite holidays package, a date helper for Laravel Rust applications.",
+            ),
+            page(
+                "Languages",
+                "/languages",
+                "Read one page in English, Turkish or German: locale URL prefixes, translated route segments and hreflang links from the OzSuite localized routes package.",
             ),
             page(
                 "Redirects",
@@ -158,13 +163,7 @@ pub fn page_groups() -> &'static [PageGroup] {
 }
 
 /// The OzSuite packages on crates.io that the demo does not register yet.
-pub const PACKAGES_WITHOUT_DEMO: &[&str] = &[
-    "laravel-fastexcel",
-    "laravel-fcm",
-    "laravel-flash",
-    "laravel-localized-routes",
-    "laravel-uuid",
-];
+pub const PACKAGES_WITHOUT_DEMO: &[&str] = &["laravel-fastexcel", "laravel-fcm", "laravel-flash"];
 
 pub const PACKAGES: &[Package] = &[
     Package {
@@ -246,6 +245,12 @@ pub const PACKAGES: &[Package] = &[
         page: "/posts",
     },
     Package {
+        name: "laravel-uuid",
+        summary: "UUID versions 1 to 8, parsing, validation and model keys.",
+        group: "Codes and ids",
+        page: "/codes",
+    },
+    Package {
         name: "laravel-hashids",
         summary: "Hashids, compatible with PHP vinkla/hashids.",
         group: "Codes and ids",
@@ -262,6 +267,12 @@ pub const PACKAGES: &[Package] = &[
         summary: "Breadcrumbs with HTML and JSON-LD output.",
         group: "Content",
         page: "/posts",
+    },
+    Package {
+        name: "laravel-localized-routes",
+        summary: "Locale URL prefixes, translated route segments and language negotiation.",
+        group: "Content",
+        page: "/languages",
     },
     Package {
         name: "laravel-purifier",

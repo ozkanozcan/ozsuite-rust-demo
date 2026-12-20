@@ -8,10 +8,12 @@ use laravel_geoip::GeoipConfig;
 use laravel_google2fa::Google2FaConfig;
 use laravel_laratrust::integration::{LaratrustConfig, LaratrustServiceProvider};
 use laravel_lighthouse::{Lighthouse, LighthouseServiceProvider};
+use laravel_localized_routes::integration::LocalizationConfig;
 use laravel_purifier::{Profile, PurifierConfig, Target};
 use laravel_query_cache::QueryCacheServiceProvider;
 use laravel_turkiye_kargo::KargoService;
 
+use crate::http::handlers::languages;
 use crate::http::middleware::share_page_context;
 use crate::models::{Post, User};
 use crate::shipping::DemoCarriers;
@@ -49,6 +51,7 @@ pub fn configure() -> ApplicationBuilder {
                         .model::<Post>()
                         .model::<User>(),
                 )
+                .add(languages::provider())
                 .add(laravel_mailgun::MailgunServiceProvider)
                 .add(laravel_migration_generator::MigrationGeneratorServiceProvider)
                 .add(laravel_model_filter::ModelFilterServiceProvider)
@@ -73,6 +76,7 @@ pub fn configure() -> ApplicationBuilder {
                 .add(laravel_turkiye::TurkiyeServiceProvider)
                 .add(laravel_turkiye_kargo::KargoServiceProvider)
                 .add(laravel_twilio::TwilioServiceProvider)
+                .add(laravel_uuid::UuidServiceProvider)
                 .add(laravel_vat::VatServiceProvider)
                 .add(laravel_webpush::WebPushServiceProvider)
                 .add(laravel_whatsapp::WhatsappServiceProvider)
@@ -89,6 +93,8 @@ pub fn configure() -> ApplicationBuilder {
                     .target(Target::Blank)
                     .max_length(Some(20_000)),
             );
+
+            languages::configure(config.section_mut::<LocalizationConfig>());
 
             // laravel-bouncer and laravel-laratrust both use the table names `roles` and `permissions`, so Bouncer's
             // four tables get a prefix. Laratrust runs with teams, which its migration needs to know up front, and with

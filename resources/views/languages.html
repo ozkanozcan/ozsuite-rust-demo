@@ -1,0 +1,66 @@
+{% extends "layouts.app" %}
+
+{% block title %}Languages{% endblock %}
+
+{% block head %}
+    {% for link in hreflang %}<link rel="alternate" hreflang="{{ link.tag }}" href="{{ link.url }}">
+    {% endfor %}
+{% endblock %}
+
+{% block content %}
+    <h1>Localized routes</h1>
+    <p class="lead">
+        laravel-localized-routes registers one route in three languages. English is the default and has no prefix, so
+        the same page lives at <code>/languages</code>, <code>/tr/diller</code> and <code>/de/sprachen</code>.
+        <code>/en/languages</code> redirects to <code>/languages</code>. Only this page is localized: the rest of the
+        demo keeps its URLs.
+    </p>
+    <div class="uses"><span class="tag">laravel-localized-routes</span></div>
+
+    <div class="grid grid-2">
+        <section class="card" lang="{{ locale }}">
+            <h2>{{ heading }}</h2>
+            <p>{{ paragraph }}</p>
+        </section>
+
+        <section class="card">
+            <h2>Current locale</h2>
+            <p><code>{{ locale }}</code> ({{ native }})</p>
+            <h2>Language selector</h2>
+            <ul>
+                {% for link in selector %}
+                    <li>
+                        <a href="{{ link.url }}" hreflang="{{ link.tag }}" lang="{{ link.tag }}"{% if link.current %} aria-current="true"{% endif %}>{{ link.native }}</a>
+                        <code>{{ link.url }}</code>
+                    </li>
+                {% endfor %}
+            </ul>
+            <pre>for alternate in localized.alternates() {
+    // alternate.locale, alternate.url, alternate.current
+}</pre>
+        </section>
+    </div>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>hreflang links</h2>
+            <p>These are in the <code>&lt;head&gt;</code> of this page, built from the same alternates with the canonical host.</p>
+            <pre>{% for link in hreflang %}&lt;link rel="alternate" hreflang="{{ link.tag }}" href="{{ link.url }}"&gt;
+{% endfor %}</pre>
+        </section>
+
+        <section class="card">
+            <h2>Accept-Language</h2>
+            {% if accept_language %}
+                <p>Your browser sent <code>{{ accept_language }}</code>, which negotiates to <strong>{{ negotiated }}</strong>.</p>
+            {% else %}
+                <p>Your request has no <code>Accept-Language</code> header, which negotiates to <strong>{{ negotiated }}</strong>, the default.</p>
+            {% endif %}
+            <p>
+                The page does not redirect there. Only <code>localization_redirect</code> runs, so a crawler or a
+                shared link always gets the language in the URL.
+            </p>
+            <pre>localization.negotiate(accept_language, "")</pre>
+        </section>
+    </div>
+{% endblock %}

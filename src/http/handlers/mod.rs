@@ -9,6 +9,7 @@ pub mod districts;
 pub mod graphql_demo;
 pub mod home;
 pub mod insights;
+pub mod languages;
 pub mod locations;
 pub mod mails;
 pub mod notifications;

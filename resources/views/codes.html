@@ -12,6 +12,7 @@
     <div class="uses">
         <span class="tag">laravel-qrcode</span>
         <span class="tag">laravel-barcode</span>
+        <span class="tag">laravel-uuid</span>
     </div>
 
     <div class="grid grid-2">
@@ -20,6 +21,10 @@
             <form method="GET" action="/codes">
                 <input type="hidden" name="code" value="{{ code }}">
                 <input type="hidden" name="type" value="{{ symbology }}">
+                <input type="hidden" name="uuid_version" value="{{ uuid_version }}">
+                <input type="hidden" name="uuid_name" value="{{ uuid_name }}">
+                <input type="hidden" name="uuid_namespace" value="{{ uuid_namespace }}">
+                <input type="hidden" name="inspect" value="{{ inspect }}">
                 <div class="field">
                     <label for="text">Text or URL</label>
                     <input type="text" id="text" name="text" value="{{ text }}" maxlength="1000">
@@ -40,6 +45,10 @@ factory.make().size(600).png_response(text)?</pre>
             <h2>Barcode</h2>
             <form method="GET" action="/codes">
                 <input type="hidden" name="text" value="{{ text }}">
+                <input type="hidden" name="uuid_version" value="{{ uuid_version }}">
+                <input type="hidden" name="uuid_name" value="{{ uuid_name }}">
+                <input type="hidden" name="uuid_namespace" value="{{ uuid_namespace }}">
+                <input type="hidden" name="inspect" value="{{ inspect }}">
                 <div class="row">
                     <div class="field">
                         <label for="type">Symbology</label>
@@ -67,6 +76,91 @@ factory.make().size(600).png_response(text)?</pre>
             {% endif %}
             <pre>let symbology: Symbology = "EAN13".parse()?;
 factory.make_for(symbology).svg(code)?</pre>
+        </section>
+    </div>
+
+    <h2>UUIDs</h2>
+    <p class="lead">
+        laravel-uuid generates versions 1, 3, 4, 5, 6, 7 and 8, and reads any UUID back. Versions 3 and 5 hash a name
+        inside a namespace, so the same input always gives the same UUID. Versions 1, 6 and 7 carry their creation time.
+    </p>
+
+    <div class="grid grid-2">
+        <section class="card">
+            <h2>Generate</h2>
+            <form method="GET" action="/codes">
+                <input type="hidden" name="text" value="{{ text }}">
+                <input type="hidden" name="code" value="{{ code }}">
+                <input type="hidden" name="type" value="{{ symbology }}">
+                <input type="hidden" name="inspect" value="{{ inspect }}">
+                <div class="row">
+                    <div class="field">
+                        <label for="uuid_version">Version</label>
+                        <select id="uuid_version" name="uuid_version">
+                            {% for version in uuid_versions %}
+                                <option value="{{ version }}"{% if version == uuid_version %} selected{% endif %}>Version {{ version }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="uuid_namespace">Namespace (versions 3 and 5)</label>
+                        <select id="uuid_namespace" name="uuid_namespace">
+                            {% for namespace in uuid_namespaces %}
+                                <option value="{{ namespace }}"{% if namespace == uuid_namespace %} selected{% endif %}>{{ namespace }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="uuid_name">Name (versions 3 and 5)</label>
+                    <input type="text" id="uuid_name" name="uuid_name" value="{{ uuid_name }}" maxlength="200">
+                </div>
+                <button type="submit">Generate</button>
+            </form>
+            {% if generate_error %}
+                <div class="alert alert-error" style="margin-top:1rem">{{ generate_error }}</div>
+            {% else %}
+                <p style="margin-top:1rem">Version {{ uuid_version }}: <code id="generated-uuid">{{ generated }}</code></p>
+                <p><a class="button secondary" href="/codes?uuid_version={{ uuid_version }}&amp;uuid_name={{ uuid_name|urlencode }}&amp;uuid_namespace={{ uuid_namespace }}&amp;inspect={{ generated|urlencode }}">Inspect it</a></p>
+            {% endif %}
+            <pre>Uuid::v7()
+Uuid::v5("example.com", &amp;Uuid::NS_DNS)?</pre>
+        </section>
+
+        <section class="card">
+            <h2>Inspect</h2>
+            <form method="GET" action="/codes">
+                <input type="hidden" name="text" value="{{ text }}">
+                <input type="hidden" name="code" value="{{ code }}">
+                <input type="hidden" name="type" value="{{ symbology }}">
+                <input type="hidden" name="uuid_version" value="{{ uuid_version }}">
+                <input type="hidden" name="uuid_name" value="{{ uuid_name }}">
+                <input type="hidden" name="uuid_namespace" value="{{ uuid_namespace }}">
+                <div class="field">
+                    <label for="inspect">UUID</label>
+                    <input type="text" id="inspect" name="inspect" value="{{ inspect }}" maxlength="100" placeholder="017f22e2-79b0-7cc3-98c4-dc0c0c07398f">
+                </div>
+                <button type="submit">Inspect</button>
+            </form>
+            {% if inspect_error %}
+                <div class="alert alert-error" style="margin-top:1rem">{{ inspect_error }}</div>
+            {% elif inspected %}
+                <div class="table-wrap" style="margin-top:1rem">
+                    <table>
+                        <tbody>
+                            <tr><th>UUID</th><td><code>{{ inspected.string }}</code>{% if inspected.nil %} (nil){% endif %}</td></tr>
+                            <tr><th>Version</th><td>{{ inspected.version }}</td></tr>
+                            <tr><th>Variant</th><td>{{ inspected.variant }} ({{ inspected.variant_name }})</td></tr>
+                            <tr><th>Time</th><td>{% if inspected.time %}<code>{{ inspected.time }}</code>{% else %}none, only versions 1, 6 and 7 carry one{% endif %}</td></tr>
+                            <tr><th>Hex</th><td><code>{{ inspected.hex }}</code></td></tr>
+                            <tr><th>URN</th><td><code>{{ inspected.urn }}</code></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+            <pre>Uuid::validate(text)
+let uuid = Uuid::parse(text)?;
+uuid.version(); uuid.variant(); uuid.time()</pre>
         </section>
     </div>
 {% endblock %}
