@@ -194,12 +194,12 @@ async fn the_head_carries_open_graph_and_twitter_tags(app: Application) {
         .assert_see("<meta property=\"og:site_name\" content=\"OzSuite for Laravel Rust\">")
         .assert_see("<meta property=\"og:title\" content=\"QR codes and barcodes · OzSuite for Laravel Rust\">")
         .assert_see("<meta property=\"og:url\" content=\"https://demo.example.com/codes\">")
-        .assert_see("<meta property=\"og:image\" content=\"https://demo.example.com/img/og.jpg?v=3\">")
+        .assert_see("<meta property=\"og:image\" content=\"https://demo.example.com/img/og.jpg?v=4\">")
         .assert_see("<meta property=\"og:image:width\" content=\"1200\">")
         .assert_see("<meta property=\"og:image:height\" content=\"630\">")
         .assert_see("<meta property=\"og:image:alt\"")
         .assert_see("<meta name=\"twitter:card\" content=\"summary_large_image\">")
-        .assert_see("<meta name=\"twitter:image\" content=\"https://demo.example.com/img/og.jpg?v=3\">")
+        .assert_see("<meta name=\"twitter:image\" content=\"https://demo.example.com/img/og.jpg?v=4\">")
         .assert_dont_see("application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\"");
 }
 
