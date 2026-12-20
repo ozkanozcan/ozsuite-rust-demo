@@ -224,6 +224,11 @@ button.secondary { background: transparent; color: var(--accent); border: 1px so
 .alert-ok { background: var(--ok-soft); color: var(--ok); }
 .alert-warn { background: var(--warn-soft); color: var(--warn); }
 .alert-error { background: var(--error-soft); color: var(--error); }
+/* The classes laravel-flash prints: its Bootstrap markup, styled like the alerts above. */
+.alert-success { background: var(--ok-soft); color: var(--ok); }
+.alert-info { background: var(--code-bg); color: var(--text); }
+.alert-warning { background: var(--warn-soft); color: var(--warn); }
+.alert-danger { background: var(--error-soft); color: var(--error); }
 
 .demo-banner { background: var(--warn-soft); color: var(--warn); font-size: 0.9rem; padding: 0.5rem 0; text-align: center; }
 

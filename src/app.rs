@@ -35,6 +35,8 @@ pub fn configure() -> ApplicationBuilder {
                 .add(laravel_captcha::CaptchaServiceProvider)
                 .add(cloudflare())
                 .add(laravel_column_sortable::ColumnSortableServiceProvider)
+                .add(laravel_fastexcel::FastExcelServiceProvider)
+                .add(laravel_flash::FlashServiceProvider)
                 .add(laravel_geocoder::GeocoderServiceProvider)
                 .add(laravel_geoip::GeoipServiceProvider)
                 .add(laravel_google2fa::Google2FaServiceProvider)

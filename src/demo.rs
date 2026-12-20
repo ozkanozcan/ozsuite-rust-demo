@@ -280,6 +280,7 @@ pub async fn throttle(request: Request, next: Next) -> laravel::Result<Response>
 pub fn is_expensive(path: &str) -> bool {
     const PREFIXES: &[&str] = &[
         "/codes",
+        "/posts/export",
         "/visitor/avatar",
         "/captcha",
         "/developer",

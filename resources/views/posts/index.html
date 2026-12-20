@@ -9,7 +9,8 @@
         laravel-sqids' route binding, and their body from laravel-purifier. The old URL <a href="/old-post">/old-post</a>
         is answered by a laravel-404to301 rule seeded in the database. The list below is filtered by laravel-model-filter,
         sorted by laravel-column-sortable (click a column title) and cached by laravel-query-cache; editing a post records
-        a laravel-revisionable history and flushes the cache.
+        a laravel-revisionable history and flushes the cache. Saving a post shows its confirmation through laravel-flash on
+        the next page, and laravel-fastexcel downloads the list as a spreadsheet.
     </p>
     <div class="uses">
         <span class="tag">laravel-slug</span>
@@ -22,6 +23,8 @@
         <span class="tag">laravel-column-sortable</span>
         <span class="tag">laravel-query-cache</span>
         <span class="tag">laravel-revisionable</span>
+        <span class="tag">laravel-flash</span>
+        <span class="tag">laravel-fastexcel</span>
     </div>
 
     <p><a class="button" href="/posts/create">Write a post</a></p>
@@ -54,6 +57,10 @@
 
     <div class="card">
         <p class="hint">{{ page.total }} posts, page {{ page.current_page }} of {{ page.last_page }}.</p>
+        <p class="hint">
+            Download all {{ page.total }} posts with the current filters and sorting:
+            <a href="/posts/export.xlsx{{ export_query }}">xlsx</a> or <a href="/posts/export.csv{{ export_query }}">csv</a>.
+        </p>
         {% if posts %}
             <div class="table-wrap">
                 <table>

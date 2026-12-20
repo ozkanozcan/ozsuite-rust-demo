@@ -158,13 +158,7 @@ pub fn page_groups() -> &'static [PageGroup] {
 }
 
 /// The OzSuite packages on crates.io that the demo does not register yet.
-pub const PACKAGES_WITHOUT_DEMO: &[&str] = &[
-    "laravel-fastexcel",
-    "laravel-fcm",
-    "laravel-flash",
-    "laravel-localized-routes",
-    "laravel-uuid",
-];
+pub const PACKAGES_WITHOUT_DEMO: &[&str] = &["laravel-fcm", "laravel-localized-routes", "laravel-uuid"];
 
 pub const PACKAGES: &[Package] = &[
     Package {
@@ -254,6 +248,12 @@ pub const PACKAGES: &[Package] = &[
     Package {
         name: "laravel-slug",
         summary: "URL slugs for models, Turkish and German aware.",
+        group: "Content",
+        page: "/posts",
+    },
+    Package {
+        name: "laravel-flash",
+        summary: "Flash messages for the next page, with levels and overlays.",
         group: "Content",
         page: "/posts",
     },
@@ -374,6 +374,12 @@ pub const PACKAGES: &[Package] = &[
     Package {
         name: "laravel-model-filter",
         summary: "Model filters built from request input.",
+        group: "Data and queries",
+        page: "/posts",
+    },
+    Package {
+        name: "laravel-fastexcel",
+        summary: "Spreadsheet import and export: xlsx, csv and ods.",
         group: "Data and queries",
         page: "/posts",
     },

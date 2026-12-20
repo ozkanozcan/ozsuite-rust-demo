@@ -28,6 +28,8 @@
 {% endblock %}
 
 {% block content %}
+    {{ flash_message() }}
+
     <article class="card">
         <h1>{{ post.title }}</h1>
         <div class="rendered">{{ post.body|purify("blog") }}</div>
