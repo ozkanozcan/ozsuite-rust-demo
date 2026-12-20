@@ -15,6 +15,7 @@ use serde_json::json;
 
 use crate::catalog::{self, PACKAGES};
 use crate::demo::DemoConfig;
+use crate::http::handlers::languages;
 
 /// The GitHub repository of the demo.
 pub const REPOSITORY: &str = "https://github.com/ozkanozcan/ozsuite-rust-demo";
@@ -98,9 +99,10 @@ pub fn home_description() -> String {
     )
 }
 
-/// Whether a path is the home page or a page of the navigation, and so may be indexed.
+/// Whether a path is the home page, a page of the navigation or a translated copy of one (`/tr/diller`), and so may
+/// be indexed. A translated copy has its own canonical URL and is reached through the `hreflang` links.
 pub fn is_indexable(path: &str) -> bool {
-    path == "/" || catalog::pages().any(|page| page.path == path)
+    path == "/" || catalog::pages().any(|page| page.path == path) || languages::page_of_translated_path(path).is_some()
 }
 
 /// The robots value a response needs, `None` when it may be indexed: the request is not a plain read, or it was made
@@ -135,7 +137,8 @@ impl Seo {
     /// The metadata of the page at `path`; `None` gives the defaults without a canonical URL.
     pub fn new(config: &Config, path: Option<&str>) -> Self {
         let base = canonical_base(config);
-        let page = path.and_then(|path| catalog::pages().find(|page| page.path == path));
+        let catalog_path = path.map(|path| languages::page_of_translated_path(path).unwrap_or(path));
+        let page = catalog_path.and_then(|path| catalog::pages().find(|page| page.path == path));
         let home = path == Some("/");
 
         let description = match page {

@@ -12,6 +12,7 @@ async fn every_page_renders(app: Application) {
         "/validation",
         "/codes",
         "/calendar",
+        "/languages",
         "/posts",
         "/posts/create",
         "/where-am-i",

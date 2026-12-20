@@ -2621,6 +2621,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "laravel-localized-routes"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a613435ff46ca9730e57b500ea79095a81ecd5da3d92027e9b659176aa9ae7d"
+dependencies = [
+ "laravel-rust",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "laravel-mailgun"
 version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3111,7 +3123,7 @@ dependencies = [
  "laravel-rust-http",
  "laravel-rust-queue",
  "laravel-rust-queue-macros",
- "md-5",
+ "md-5 0.11.0",
  "serde",
  "serde_json",
  "tracing",
@@ -3548,6 +3560,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "laravel-uuid"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "48f95d73c694aab83e2cdbb3bf1ece117cb760be523e6f5c00b826660834d12c"
+dependencies = [
+ "getrandom 0.4.4",
+ "laravel-rust",
+ "serde",
+ "sha2 0.10.9",
+ "thiserror",
+ "uuid",
+]
+
+[[package]]
 name = "laravel-vat"
 version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3772,6 +3798,16 @@ name = "maybe-owned"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4facc753ae494aeb6e3c22f839b158aebd4f9270f55cd3c79906c45476c47ab4"
+
+[[package]]
+name = "md-5"
+version = "0.10.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
+dependencies = [
+ "cfg-if",
+ "digest 0.10.7",
+]
 
 [[package]]
 name = "md-5"
@@ -4116,6 +4152,7 @@ dependencies = [
  "laravel-initials-avatar",
  "laravel-laratrust",
  "laravel-lighthouse",
+ "laravel-localized-routes",
  "laravel-mailgun",
  "laravel-migration-generator",
  "laravel-model-filter",
@@ -4142,6 +4179,7 @@ dependencies = [
  "laravel-turkiye",
  "laravel-turkiye-kargo",
  "laravel-twilio",
+ "laravel-uuid",
  "laravel-vat",
  "laravel-webpush",
  "laravel-whatsapp",
@@ -4942,6 +4980,12 @@ dependencies = [
  "cpufeatures 0.3.2",
  "digest 0.11.3",
 ]
+
+[[package]]
+name = "sha1_smol"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbfa15b3dddfee50a0fff136974b3e1bde555604ba463834a7eb7deb6417705d"
 
 [[package]]
 name = "sha2"
@@ -5745,7 +5789,9 @@ checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
 dependencies = [
  "getrandom 0.4.4",
  "js-sys",
+ "md-5 0.10.6",
  "serde_core",
+ "sha1_smol",
  "wasm-bindgen",
 ]
 
