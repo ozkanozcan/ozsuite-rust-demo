@@ -236,6 +236,8 @@ async fn other_hosts_and_other_paths_are_noindex(app: Application) {
     // Pages that are not in the navigation, images, API endpoints and error pages, on the canonical host.
     for path in [
         "/posts/create",
+        "/posts/export.xlsx",
+        "/posts/export.csv",
         "/codes/qr.svg",
         "/api/health",
         "/this-page-does-not-exist",
@@ -448,8 +450,13 @@ async fn visitor_posts_are_capped(app: Application) -> laravel::Result<()> {
 
     app.post("/posts")
         .form([("title", "The newest visitor post"), ("body", "<p>Hi</p>")])
+        .follow_redirects()
         .await
-        .assert_redirect();
+        .assert_ok()
+        .assert_see_html(r#"<div class="alert alert-success" role="alert">Post published.</div>"#)
+        .assert_see_html(
+            r#"<div class="alert alert-info" role="alert">The public demo keeps the newest 50 visitor posts"#,
+        );
 
     let visitor_posts = Post::query().filter(Post::user_id.is_null()).get().await?;
     assert_eq!(visitor_posts.len() as u64, demo::MAX_VISITOR_POSTS);

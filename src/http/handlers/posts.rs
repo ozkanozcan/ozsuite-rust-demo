@@ -1,12 +1,17 @@
 use std::collections::HashMap;
 
+use laravel::db::Builder;
+use laravel::http::Download;
 use laravel::model::{create, update};
 use laravel::pagination::Paginator;
 use laravel::prelude::*;
 use laravel::routing::Bound;
+use laravel::session::Session;
 use laravel::view::View;
 use laravel_breadcrumbs::{Breadcrumbs, HtmlOptions, Params as CrumbParams, Style};
 use laravel_column_sortable::{DefaultSort, Direction, SortableQuery};
+use laravel_fastexcel::{FastExcelFactory, Row, row};
+use laravel_flash::flash;
 use laravel_hashids::{ConnectionConfig, HashidsManager, ManagerConfig};
 use laravel_model_filter::{Filterable, Input};
 use laravel_purifier::Purifier;
@@ -85,17 +90,7 @@ pub struct HistoryEntry {
 /// The blog list: filtered by laravel-model-filter, sorted by laravel-column-sortable and cached by
 /// laravel-query-cache. The cache is flushed whenever a post is created, updated or deleted.
 pub async fn index(Query(filters): Query<BlogFilters>, request: Request) -> laravel::Result<View> {
-    let input = Input::from([
-        ("title", filters.title.clone().unwrap_or_default()),
-        ("author_id", filters.author_id.clone().unwrap_or_default()),
-        ("created_after", filters.created_after.clone().unwrap_or_default()),
-    ]);
-
-    // A `sort` the model does not accept (`?sort=nope.name`) comes from the visitor: answer 400.
-    let query = Post::filter(input)
-        .into_query()
-        .sortable_default(&request, DefaultSort::new("created_at", Direction::Desc))
-        .map_err(|error| laravel::Error::new(400, error))?;
+    let query = filtered_posts(&filters, &request)?;
 
     let page: Paginator<Post> = query.cached().paginate(PER_PAGE).await?.with_query_string();
     let authors = authors().await?;
@@ -113,14 +108,98 @@ pub async fn index(Query(filters): Query<BlogFilters>, request: Request) -> lara
         .map(|user| (user.id, user.name))
         .collect();
 
-    Ok(view("posts.index", data! { posts, page, authors, filters }))
+    let export_query = export_query(&request);
+
+    Ok(view(
+        "posts.index",
+        data! { posts, page, authors, filters, export_query },
+    ))
+}
+
+/// The posts the query string asks for: the filters of [`BlogFilters`] and the `sort` and `direction` keys. The list
+/// and the spreadsheet downloads share it, so a download holds the rows the list shows, on every page.
+fn filtered_posts(filters: &BlogFilters, request: &Request) -> laravel::Result<Builder<Post>> {
+    let input = Input::from([
+        ("title", filters.title.clone().unwrap_or_default()),
+        ("author_id", filters.author_id.clone().unwrap_or_default()),
+        ("created_after", filters.created_after.clone().unwrap_or_default()),
+    ]);
+
+    // A `sort` the model does not accept (`?sort=nope.name`) comes from the visitor: answer 400.
+    Post::filter(input)
+        .into_query()
+        .sortable_default(request, DefaultSort::new("created_at", Direction::Desc))
+        .map_err(|error| laravel::Error::new(400, error))
+}
+
+/// The query string of the list without its `page`, with a leading `?`, for the download links.
+fn export_query(request: &Request) -> String {
+    let pairs: Vec<&str> = request
+        .uri()
+        .query()
+        .unwrap_or_default()
+        .split('&')
+        .filter(|pair| !pair.is_empty() && !pair.starts_with("page="))
+        .collect();
+
+    if pairs.is_empty() {
+        String::new()
+    } else {
+        format!("?{}", pairs.join("&"))
+    }
+}
+
+/// The blog list as a spreadsheet, with the filters and the sorting of the query string (laravel-fastexcel).
+pub async fn export_xlsx(
+    factory: Inject<FastExcelFactory>,
+    Query(filters): Query<BlogFilters>,
+    request: Request,
+) -> laravel::Result<Download> {
+    export(&factory, &filters, &request, "posts.xlsx").await
+}
+
+/// The same rows as [`export_xlsx`], as csv.
+pub async fn export_csv(
+    factory: Inject<FastExcelFactory>,
+    Query(filters): Query<BlogFilters>,
+    request: Request,
+) -> laravel::Result<Download> {
+    export(&factory, &filters, &request, "posts.csv").await
+}
+
+async fn export(
+    factory: &FastExcelFactory,
+    filters: &BlogFilters,
+    request: &Request,
+    name: &str,
+) -> laravel::Result<Download> {
+    let authors = authors().await?;
+    let mut rows: Vec<Row> = Vec::new();
+
+    for post in filtered_posts(filters, request)?.get().await? {
+        let post_link = link_with_author(&post, &authors).await?;
+        rows.push(row! {
+            "Title" => post_link.title,
+            "Slug" => post_link.slug,
+            "Author" => post_link.author.unwrap_or_default(),
+            "Written" => post_link.created,
+            "URL" => post_link.url,
+        });
+    }
+
+    // Text that starts with `=` would become a formula, and visitors write the titles.
+    Ok(factory.make().escape_formulas().data(rows).download(name)?)
 }
 
 pub async fn create() -> View {
     view("posts.create", ())
 }
 
-pub async fn store(purifier: Inject<Purifier>, Valid(input): Valid<NewPost>) -> laravel::Result<Redirect> {
+pub async fn store(
+    session: Session,
+    purifier: Inject<Purifier>,
+    Valid(input): Valid<NewPost>,
+) -> laravel::Result<Redirect> {
     let body = purifier.clean_with(&input.body, "blog")?;
     let post = create!(Post {
         title: input.title,
@@ -128,15 +207,16 @@ pub async fn store(purifier: Inject<Purifier>, Valid(input): Valid<NewPost>) -> 
     })
     .await?;
 
-    let mut status = "Post published.".to_owned();
+    let mut flash = flash(&session);
+    flash.success("Post published.");
     if demo::is_public() && demo::prune_posts().await? > 0 {
-        status.push_str(&format!(
-            " The public demo keeps the newest {} visitor posts, so the oldest was removed.",
+        flash.info(format!(
+            "The public demo keeps the newest {} visitor posts, so the oldest was removed.",
             demo::MAX_VISITOR_POSTS
         ));
     }
 
-    Ok(Redirect::to(link(&post).await?.url).with("status", status))
+    Ok(Redirect::to(link(&post).await?.url))
 }
 
 pub async fn show(breadcrumbs: Inject<Breadcrumbs>, Bound(post): Bound<Encoded<Post>>) -> laravel::Result<View> {
@@ -168,6 +248,7 @@ pub async fn edit(Bound(post): Bound<Encoded<Post>>) -> laravel::Result<View> {
 
 /// Saves an edit. laravel-revisionable records every changed column, with the chosen demo user as the editor.
 pub async fn update(
+    session: Session,
     purifier: Inject<Purifier>,
     Bound(post): Bound<Encoded<Post>>,
     Valid(input): Valid<PostChanges>,
@@ -188,7 +269,9 @@ pub async fn update(
         demo::prune_posts().await?;
     }
 
-    Ok(Redirect::to(link(&post).await?.url).with("status", "Changes saved and recorded in the history."))
+    flash(&session).success("Changes saved and recorded in the history.");
+
+    Ok(Redirect::to(link(&post).await?.url))
 }
 
 pub async fn link(post: &Post) -> laravel::Result<PostLink> {

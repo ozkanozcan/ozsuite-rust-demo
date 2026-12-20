@@ -34,6 +34,8 @@ pub fn routes(route: &mut Router) {
 
     route.get("/posts", posts::index);
     route.get("/posts/create", posts::create);
+    route.get("/posts/export.xlsx", posts::export_xlsx);
+    route.get("/posts/export.csv", posts::export_csv);
     route.post("/posts", posts::store);
     route.get("/posts/{post}", posts::show);
     route.get("/posts/{post}/edit", posts::edit);

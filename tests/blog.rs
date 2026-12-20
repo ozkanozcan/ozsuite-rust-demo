@@ -3,6 +3,7 @@ mod support;
 use app::models::Post;
 use laravel::model::create;
 use laravel::testing::prelude::*;
+use laravel_fastexcel::{FastExcel, Input};
 use laravel_sqids::EncodedModel;
 
 #[laravel::test]
@@ -229,6 +230,105 @@ async fn edits_are_recorded_in_the_history_with_the_editor(app: Application) -> 
     let revisions = laravel_revisionable::Revision::query().get().await?;
     assert_eq!(revisions.len(), 2);
     assert!(revisions.iter().all(|revision| revision.user_id == Some(baris.id)));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_flash_message_shows_after_creating_a_post(app: Application) {
+    // The message is shown on the next page and not on the one after it.
+    let page = app
+        .post("/posts")
+        .form([("title", "Flash one"), ("body", "<p>x</p>")])
+        .follow_redirects()
+        .await;
+    page.assert_ok()
+        .assert_see_html(r#"<div class="alert alert-success" role="alert">Post published.</div>"#);
+
+    let url = format!(
+        "/posts/{}",
+        Post::query()
+            .first()
+            .await
+            .unwrap()
+            .unwrap()
+            .encoded_id()
+            .await
+            .unwrap()
+    );
+    app.get(url).await.assert_ok().assert_dont_see("Post published.");
+}
+
+#[laravel::test]
+async fn the_flash_message_shows_after_updating_a_post(app: Application) -> laravel::Result<()> {
+    let post = create!(Post {
+        title: "Before",
+        body: "<p>x</p>"
+    })
+    .await?;
+
+    app.post(format!("/posts/{}", post.encoded_id().await?))
+        .form([("title", "After"), ("body", "<p>y</p>")])
+        .follow_redirects()
+        .await
+        .assert_ok()
+        .assert_see_html(
+            r#"<div class="alert alert-success" role="alert">Changes saved and recorded in the history.</div>"#,
+        );
+
+    Ok(())
+}
+
+#[laravel::test(app = support::seeded_app)]
+async fn both_exports_answer_with_the_right_content_type(app: Application) {
+    app.get("/posts/export.xlsx")
+        .await
+        .assert_ok()
+        .assert_header(
+            "content-type",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        .assert_header_contains("content-disposition", "posts.xlsx");
+
+    app.get("/posts/export.csv")
+        .await
+        .assert_ok()
+        .assert_header_contains("content-type", "text/csv")
+        .assert_header_contains("content-disposition", "posts.csv");
+}
+
+#[laravel::test(app = support::seeded_app)]
+async fn the_xlsx_export_holds_the_seeded_posts(app: Application) -> laravel::Result<()> {
+    let response = app.get("/posts/export.xlsx").await;
+    response.assert_ok();
+
+    let rows = FastExcel::new().import(Input::bytes(response.bytes().to_vec()))?;
+    let titles: Vec<String> = rows.iter().map(|row| row.string("Title")).collect();
+
+    assert_eq!(rows.len(), Post::query().count().await? as usize);
+    assert!(titles.iter().any(|title| title == "Çalışma Şekli"));
+    assert!(rows.iter().all(|row| row.string("URL").starts_with("/posts/")));
+
+    Ok(())
+}
+
+#[laravel::test(app = support::seeded_app)]
+async fn the_exports_follow_the_filters_of_the_query_string(app: Application) -> laravel::Result<()> {
+    let response = app.get("/posts/export.csv?title=Kargo").await;
+    response.assert_ok();
+
+    let rows = FastExcel::new().import(Input::bytes(response.bytes().to_vec()))?;
+    assert!(!rows.is_empty());
+    assert!(rows.iter().all(|row| row.string("Title").contains("Kargo")));
+
+    app.get("/posts/export.csv?sort=nope.name&direction=asc")
+        .await
+        .assert_status(400);
+
+    // The index links to the downloads with the same query string, without the page.
+    app.get("/posts?title=Kargo&page=1")
+        .await
+        .assert_see_html(r#"href="/posts/export.xlsx?title=Kargo""#);
 
     Ok(())
 }
