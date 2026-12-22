@@ -2642,11 +2642,12 @@ dependencies = [
 
 [[package]]
 name = "laravel-lighthouse"
-version = "0.9.0"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9f6ee188d7243ce71a3ca2ec8fa90dc068e65d75eeedc7e78fa2ac6395e99920"
+checksum = "1e19778f18777f7e79cb181509c7520fbe53962efa15deb326894b6dc47002c2"
 dependencies = [
  "async-graphql",
+ "async-graphql-value",
  "base64 0.23.1",
  "futures-util",
  "indexmap",
@@ -2655,6 +2656,7 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_urlencoded",
+ "sha2 0.11.3",
  "thiserror",
  "tokio",
  "tracing",
