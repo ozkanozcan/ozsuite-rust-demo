@@ -2642,9 +2642,9 @@ dependencies = [
 
 [[package]]
 name = "laravel-lighthouse"
-version = "0.12.0"
+version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e19778f18777f7e79cb181509c7520fbe53962efa15deb326894b6dc47002c2"
+checksum = "f99fcef8b984d8e5ff75b4e2f0db5ad3a6ad6973040e291809014a37223fb271"
 dependencies = [
  "async-graphql",
  "async-graphql-value",
